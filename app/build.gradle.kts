@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "com.cntn.cinemaseatmap"
+    namespace = "com.cntn.concertseatmap"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.cntn.cinemaseatmap"
+        applicationId = "com.cntn.concertseatmap"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

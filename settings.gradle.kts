@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "CinemaSeatMap"
+rootProject.name = "ConcertSeatMap"
 include(":app")
