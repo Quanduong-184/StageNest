@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Screen arc + 3x2 seats, inside the 66dp safe zone of a 108dp adaptive icon. -->
+<!-- Stadium bowl with a stage and seat dots, inside the 66dp safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -7,14 +7,12 @@
     android:viewportHeight="108">
     <path
         android:fillColor="#00000000"
-        android:pathData="M30,40 Q54,30 78,40"
-        android:strokeWidth="4"
-        android:strokeColor="#FFE3ECFF"
-        android:strokeLineCap="round" />
-    <path android:fillColor="#FF4F6D9A" android:pathData="M30,50h13v11h-13z" />
-    <path android:fillColor="#FF2ECC71" android:pathData="M47.5,50h13v11h-13z" />
-    <path android:fillColor="#FF4F6D9A" android:pathData="M65,50h13v11h-13z" />
-    <path android:fillColor="#FFD4A419" android:pathData="M30,65h13v11h-13z" />
-    <path android:fillColor="#FFD4A419" android:pathData="M47.5,65h13v11h-13z" />
-    <path android:fillColor="#FF3A3F4C" android:pathData="M65,65h13v11h-13z" />
+        android:pathData="M54,26 C70,26 78,36 78,54 C78,72 70,82 54,82 C38,82 30,72 30,54 C30,36 38,26 54,26 Z"
+        android:strokeWidth="5"
+        android:strokeColor="#FF19C98A" />
+    <path android:fillColor="#FFFF4FA3" android:pathData="M42,38h24v6h-24z" />
+    <path android:fillColor="#FFFF5A36" android:pathData="M52,44h4v12h-4z" />
+    <path android:fillColor="#FF3CC4F2" android:pathData="M46,64a3,3 0,1 1,6 0a3,3 0,1 1,-6 0z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M56,64a3,3 0,1 1,6 0a3,3 0,1 1,-6 0z" />
+    <path android:fillColor="#FFF7C843" android:pathData="M51,72a3,3 0,1 1,6 0a3,3 0,1 1,-6 0z" />
 </vector>

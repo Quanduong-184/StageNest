@@ -1,20 +1,120 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.CinemaSeatMap" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/cinema_primary</item>
-        <item name="colorOnPrimary">@color/cinema_on_primary</item>
-        <item name="colorPrimaryContainer">#FF4A3500</item>
-        <item name="colorOnPrimaryContainer">#FFFFDEA6</item>
-        <item name="colorSecondaryContainer">#FF2E3550</item>
-        <item name="colorOnSecondaryContainer">@color/cinema_text</item>
-        <item name="colorSurface">@color/cinema_surface</item>
-        <item name="colorSurfaceContainerLow">@color/cinema_surface</item>
-        <item name="colorSurfaceContainer">@color/cinema_surface</item>
-        <item name="colorSurfaceContainerHigh">@color/cinema_surface_high</item>
-        <item name="colorOnSurface">@color/cinema_text</item>
-        <item name="colorOnSurfaceVariant">@color/cinema_text_muted</item>
-        <item name="colorError">@color/cinema_error</item>
-        <item name="android:colorBackground">@color/cinema_background</item>
-        <item name="android:windowBackground">@color/cinema_background</item>
+    <style name="Theme.ConcertSeatMap" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- Colour roles -->
+        <item name="colorPrimary">@color/cs_brand</item>
+        <item name="colorOnPrimary">@color/cs_on_brand</item>
+        <item name="colorPrimaryContainer">@color/cs_brand_container</item>
+        <item name="colorOnPrimaryContainer">@color/cs_on_brand_container</item>
+        <item name="colorSecondary">@color/cs_brand</item>
+        <item name="colorSecondaryContainer">@color/cs_brand_container</item>
+        <item name="colorOnSecondaryContainer">@color/cs_on_brand_container</item>
+        <item name="colorSurface">@color/cs_surface</item>
+        <item name="colorOnSurface">@color/cs_text</item>
+        <item name="colorOnSurfaceVariant">@color/cs_text_muted</item>
+        <item name="colorSurfaceContainerLowest">@color/cs_bg</item>
+        <item name="colorSurfaceContainerLow">@color/cs_surface</item>
+        <item name="colorSurfaceContainer">@color/cs_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/cs_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/cs_surface_highest</item>
+        <item name="colorOutline">@color/cs_outline</item>
+        <item name="colorOutlineVariant">@color/cs_outline_variant</item>
+        <item name="colorError">@color/cs_error</item>
+        <item name="android:colorBackground">@color/cs_bg</item>
+        <item name="android:windowBackground">@color/cs_bg</item>
+
+        <!-- Typography -->
+        <item name="android:fontFamily">@font/be_vietnam_pro_regular</item>
+        <item name="fontFamily">@font/be_vietnam_pro_regular</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.App.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.App.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.App.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.App.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.App.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.App.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.App.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.App.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.App.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.App.LabelSmall</item>
+
+        <!-- Components -->
+        <item name="materialButtonStyle">@style/Widget.App.Button</item>
+        <item name="chipStyle">@style/Widget.App.Chip</item>
+        <item name="snackbarStyle">@style/Widget.App.Snackbar</item>
+        <item name="snackbarTextViewStyle">@style/Widget.App.SnackbarText</item>
+    </style>
+
+    <!-- 52dp primary call to action, 14dp corners (bottom checkout bar). -->
+    <style name="Widget.App.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.App.LabelLarge</item>
+    </style>
+
+    <!-- 44dp secondary actions inside cards. -->
+    <style name="Widget.App.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minHeight">44dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.App.LabelLarge</item>
+    </style>
+
+    <style name="Widget.App.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton.Icon">
+        <item name="android:minHeight">44dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="strokeColor">@color/cs_outline</item>
+        <item name="android:textColor">@color/cs_text</item>
+        <item name="iconTint">@color/cs_text</item>
+        <item name="android:textAppearance">@style/TextAppearance.App.LabelLarge</item>
+    </style>
+
+    <style name="Widget.App.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textAppearance">@style/TextAppearance.App.LabelLarge</item>
+    </style>
+
+    <!-- 36dp filter chips, 10dp corners. -->
+    <style name="Widget.App.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipMinHeight">36dp</item>
+        <item name="chipCornerRadius">10dp</item>
+        <item name="chipStrokeColor">@color/chip_stroke</item>
+        <item name="android:textAppearance">@style/TextAppearance.App.LabelLarge</item>
+        <item name="chipIconSize">10dp</item>
+        <item name="iconStartPadding">4dp</item>
+    </style>
+
+    <style name="Widget.App.Snackbar" parent="Widget.Material3.Snackbar">
+        <item name="backgroundTint">@color/cs_surface_highest</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.App.Medium</item>
+    </style>
+
+    <style name="Widget.App.SnackbarText" parent="Widget.Material3.Snackbar.TextView">
+        <item name="android:textColor">@color/cs_text</item>
+        <item name="android:textAppearance">@style/TextAppearance.App.BodyMedium</item>
+    </style>
+
+    <style name="ShapeAppearance.App.Medium" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
+    <style name="Widget.App.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/cs_surface_high</item>
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <style name="Widget.App.MapControl" parent="">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="tint">@color/cs_text</item>
+        <item name="android:scaleType">center</item>
     </style>
 </resources>

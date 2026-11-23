@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Height of the collapsed bottom sheet: handle (20) + header (60) + spacing. -->
-    <dimen name="sheet_peek_height">88dp</dimen>
-    <dimen name="map_control_size">40dp</dimen>
-    <dimen name="legend_swatch_width">30dp</dimen>
-    <dimen name="legend_swatch_height">22dp</dimen>
+    <!-- 8dp grid -->
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_s">8dp</dimen>
+    <dimen name="space_m">12dp</dimen>
+    <dimen name="space_l">16dp</dimen>
+    <dimen name="space_xl">24dp</dimen>
+    <dimen name="screen_margin">16dp</dimen>
+
+    <!-- Collapsed checkout bar: handle area (24) + summary row (72) + 8 -->
+    <dimen name="sheet_peek_height">104dp</dimen>
+    <dimen name="header_height">64dp</dimen>
+    <dimen name="legend_height">40dp</dimen>
+    <dimen name="legend_swatch">18dp</dimen>
+    <dimen name="touch_target">48dp</dimen>
+    <dimen name="map_top_inset">72dp</dimen>
 </resources>
