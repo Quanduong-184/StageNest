@@ -1,4 +1,4 @@
-package com.cntn.cinemaseatmap.data.model
+package com.cntn.concertseatmap.data.model
 
 import kotlin.math.max
 import kotlin.math.sqrt

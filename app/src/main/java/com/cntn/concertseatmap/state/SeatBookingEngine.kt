@@ -1,21 +1,32 @@
-package com.cntn.cinemaseatmap.state
+package com.cntn.concertseatmap.state
 
-import com.cntn.cinemaseatmap.data.model.CinemaHall
-import com.cntn.cinemaseatmap.data.model.Seat
-import com.cntn.cinemaseatmap.data.model.SeatStatus
+import com.cntn.concertseatmap.data.model.Seat
+import com.cntn.concertseatmap.data.model.Section
+import com.cntn.concertseatmap.data.model.SeatStatus
+import com.cntn.concertseatmap.data.model.Tier
+import com.cntn.concertseatmap.data.model.Venue
+
+/** One line of the order summary: tickets of a tier. */
+data class PriceLine(val tier: Tier, val count: Int, val subtotal: Long)
+
+/**
+ * Per-section numbers for the stadium overview.
+ * @param matches positions of the section that pass the current filter.
+ */
+data class SectionStats(val total: Int, val available: Int, val selected: Int, val matches: Int)
 
 /**
  * Pure state transitions for the seat map. No Android types, so every rule is unit-tested.
  *
  * Rules:
- *  - Only AVAILABLE seats that match the current filter can be newly selected.
- *  - A selected seat can always be deselected (canvas or bottom sheet), even if filtered out.
- *  - Deselecting only removes that seat id: the seat falls back to its own data status and
- *    no other seat is touched.
- *  - Changing the filter never drops the selection; the sheet marks seats outside the filter.
+ *  - Only AVAILABLE positions that match the current filter can be newly selected.
+ *  - A selected position can always be deselected (canvas or bottom sheet), even if filtered out.
+ *  - Deselecting only removes that id: the position falls back to its own data status and
+ *    nothing else changes.
+ *  - Changing the filter never drops the selection; the sheet marks positions outside the filter.
  */
 class SeatBookingEngine(
-    private val hall: CinemaHall,
+    private val venue: Venue,
     private val maxSelection: Int = MAX_SELECTION,
 ) {
 
@@ -33,7 +44,7 @@ class SeatBookingEngine(
         state.filter.matches(seat, statusOf(seat, state))
 
     fun onSeatTapped(state: SeatMapState, seatId: String): Pair<SeatMapState, TapOutcome> {
-        val seat = hall.seatById(seatId) ?: return state to TapOutcome.BLOCKED_LOCKED
+        val seat = venue.seatById(seatId) ?: return state to TapOutcome.BLOCKED_LOCKED
         val focused = state.copy(focusedId = seatId)
         if (seatId in state.selectedIds) {
             return deselect(focused, seatId) to TapOutcome.DESELECTED
@@ -47,7 +58,7 @@ class SeatBookingEngine(
         }
     }
 
-    /** Toggles the focused seat from the bottom sheet button; same rules as a canvas tap. */
+    /** Toggles the focused position from the bottom sheet button; same rules as a canvas tap. */
     fun toggleFocused(state: SeatMapState): Pair<SeatMapState, TapOutcome>? =
         state.focusedId?.let { onSeatTapped(state, it) }
 
@@ -57,13 +68,30 @@ class SeatBookingEngine(
     fun clearSelection(state: SeatMapState): SeatMapState = state.copy(selectedIds = emptyList())
 
     fun focus(state: SeatMapState, seatId: String?): SeatMapState =
-        if (seatId == null || hall.seatById(seatId) != null) state.copy(focusedId = seatId) else state
+        if (seatId == null || venue.seatById(seatId) != null) state.copy(focusedId = seatId) else state
 
     fun withFilter(state: SeatMapState, filter: SeatFilter): SeatMapState = state.copy(filter = filter)
 
-    /** Mock checkout: selected seats become BOOKED and the selection is cleared. */
+    /** Opens a section's seat plan (or the overview with null). Selection and filter are kept. */
+    fun openSection(state: SeatMapState, code: String?): SeatMapState =
+        if (code == null || venue.sectionByCode(code) != null) state.copy(openSectionCode = code) else state
+
+    fun sectionStats(state: SeatMapState, section: Section): SectionStats {
+        var available = 0
+        var selected = 0
+        var matches = 0
+        for (seat in section.seats) {
+            val display = displayStateOf(seat, state)
+            if (display == SeatDisplayState.AVAILABLE) available++
+            if (display == SeatDisplayState.SELECTED) selected++
+            if (matchesFilter(seat, state)) matches++
+        }
+        return SectionStats(section.seats.size, available, selected, matches)
+    }
+
+    /** Mock checkout: selected positions become BOOKED and the selection is cleared. */
     fun confirmBooking(state: SeatMapState): Pair<SeatMapState, List<Seat>> {
-        val booked = state.selectedIds.mapNotNull { hall.seatById(it) }
+        val booked = selectedSeats(state)
         val newState = state.copy(
             selectedIds = emptyList(),
             userBookedIds = state.userBookedIds + booked.map { it.id },
@@ -71,13 +99,20 @@ class SeatBookingEngine(
         return newState to booked
     }
 
-    fun selectedSeats(state: SeatMapState): List<Seat> = state.selectedIds.mapNotNull { hall.seatById(it) }
+    fun selectedSeats(state: SeatMapState): List<Seat> = state.selectedIds.mapNotNull { venue.seatById(it) }
 
     fun totalPrice(state: SeatMapState): Long = selectedSeats(state).sumOf { it.price }
 
-    fun matchCount(state: SeatMapState): Int = hall.seats.count { matchesFilter(it, state) }
+    /** Order summary grouped by tier, most expensive first. */
+    fun priceLines(state: SeatMapState): List<PriceLine> =
+        selectedSeats(state)
+            .groupBy { it.tier }
+            .map { (tier, seats) -> PriceLine(tier, seats.size, seats.sumOf { it.price }) }
+            .sortedByDescending { it.tier.price }
+
+    fun matchCount(state: SeatMapState): Int = venue.allSeats.count { matchesFilter(it, state) }
 
     companion object {
-        const val MAX_SELECTION = 8
+        const val MAX_SELECTION = 6
     }
 }

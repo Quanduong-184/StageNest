@@ -1,30 +1,32 @@
-package com.cntn.cinemaseatmap.state
+package com.cntn.concertseatmap.state
 
-import com.cntn.cinemaseatmap.data.model.Seat
-import com.cntn.cinemaseatmap.data.model.SeatStatus
-import com.cntn.cinemaseatmap.data.model.SeatType
+import com.cntn.concertseatmap.data.model.Category
+import com.cntn.concertseatmap.data.model.Seat
+import com.cntn.concertseatmap.data.model.SeatStatus
 
 /**
- * Filter conditions. All active conditions are combined with AND.
+ * Filter conditions, combined with AND.
  *
- * Search query syntax (case and spaces ignored):
- *  - "E"   -> every seat in row E
- *  - "E7"  -> exactly seat E7
- *  - "7"   -> seat number 7 in every row
- *  - anything else matches nothing (the UI then shows the "no result" message).
+ * Search (case, spaces and dashes ignored):
+ *  - section code or name prefix: "SVIP" → SVIP A + SVIP B, "GA" → every GA pen,
+ *    "CAT1" → CAT 1, "FANZONE" → both fanzones;
+ *  - section + row: "VIPB-C", "FZA-B";
+ *  - exact position: "SVIPB-C-12", "FZA-B-7".
+ * Anything else matches nothing (the UI then shows the "no result" message).
  */
 data class SeatFilter(
-    val type: SeatType? = null,
+    val category: Category? = null,
     val onlyAvailable: Boolean = false,
     val query: String = "",
 ) {
+    /** Upper-case, no spaces; dashes kept because they separate section / row / number. */
     val normalizedQuery: String = query.filterNot { it.isWhitespace() }.uppercase()
 
-    val isActive: Boolean get() = type != null || onlyAvailable || normalizedQuery.isNotEmpty()
+    val isActive: Boolean get() = category != null || onlyAvailable || normalizedQuery.isNotEmpty()
 
     /** @param status the seat's effective booking status (data status + bookings made in-app). */
     fun matches(seat: Seat, status: SeatStatus): Boolean {
-        if (type != null && seat.type != type) return false
+        if (category != null && seat.category != category) return false
         if (onlyAvailable && status != SeatStatus.AVAILABLE) return false
         return matchesQuery(seat)
     }
@@ -32,14 +34,15 @@ data class SeatFilter(
     private fun matchesQuery(seat: Seat): Boolean {
         val q = normalizedQuery
         if (q.isEmpty()) return true
-        val letters = q.takeWhile { it.isLetter() }
-        val digits = q.substring(letters.length)
-        if (digits.any { !it.isDigit() }) return false
+        val compact = q.replace("-", "")
+        if (compact.isEmpty()) return false
+        val code = seat.sectionCode
+        val name = seat.sectionName.filterNot { it.isWhitespace() }.uppercase()
         return when {
-            letters.isEmpty() -> seat.number == digits.toIntOrNull()
-            letters.length > 1 -> false
-            digits.isEmpty() -> seat.row == letters[0]
-            else -> seat.row == letters[0] && seat.number == digits.toIntOrNull()
+            q == seat.id -> true
+            q == "$code-${seat.rowLabel}" -> true
+            '-' in q -> false
+            else -> code.startsWith(compact) || name.startsWith(compact)
         }
     }
 }

@@ -1,192 +1,321 @@
-package com.cntn.cinemaseatmap.data
+package com.cntn.concertseatmap.data
 
-import com.cntn.cinemaseatmap.data.model.CinemaHall
-import com.cntn.cinemaseatmap.data.model.LabelKind
-import com.cntn.cinemaseatmap.data.model.MapLabel
-import com.cntn.cinemaseatmap.data.model.Seat
-import com.cntn.cinemaseatmap.data.model.SeatBlock
-import com.cntn.cinemaseatmap.data.model.SeatStatus
-import com.cntn.cinemaseatmap.data.model.SeatType
-import com.cntn.cinemaseatmap.data.model.WorldRect
-import com.cntn.cinemaseatmap.data.model.Zone
+import com.cntn.concertseatmap.data.model.Circle
+import com.cntn.concertseatmap.data.model.Gate
+import com.cntn.concertseatmap.data.model.Point
+import com.cntn.concertseatmap.data.model.RowLabel
+import com.cntn.concertseatmap.data.model.Seat
+import com.cntn.concertseatmap.data.model.SeatShape
+import com.cntn.concertseatmap.data.model.SeatStatus
+import com.cntn.concertseatmap.data.model.Section
+import com.cntn.concertseatmap.data.model.StadiumTrack
+import com.cntn.concertseatmap.data.model.Tier
+import com.cntn.concertseatmap.data.model.Venue
+import com.cntn.concertseatmap.data.model.WorldRect
+import com.cntn.concertseatmap.data.model.Zone
+import com.cntn.concertseatmap.data.model.ZoneLabel
+import com.cntn.concertseatmap.data.model.ZoneShape
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * Builds the mock cinema hall: 198 seats in 3 zones, 3 horizontal blocks separated by 2 aisles.
+ * Builds the mock stadium concert "Đêm nhạc Ánh Sao 2026".
  *
+ * OVERVIEW (stadium world units):
  * ```
- *                    [        MÀN HÌNH        ]
- *   A  [4 seats] | [      10 seats      ] | [4 seats]  A    \
- *   ...                                                     > Standard  A–E (5 x 18 = 90)
- *   F  [4 seats] | [      10 seats      ] | [4 seats]  F    \
- *   ...                                                     > VIP       F–J (5 x 18 = 90)
- *   K  [2 pairs] | [      5 pairs       ] | [2 pairs]  K    \
- *   L                                                       > Couple    K–L (2 x 9  = 18)
- *   LỐI VÀO ================= back walkway ============ LỐI VÀO
+ *                 ┌── LED ──┐
+ *          [CỔNG 1]  ═ SÂN KHẤU ═  [CỔNG 2]        (khu kỹ thuật behind the stage)
+ *    SVIP A  │  FANZONE A ║ FANZONE B  │  SVIP B   ← lower ring
+ *            │      GA 1A   GA 1B      │
+ *    VIP A   │      GA 2A   GA 2B      │  VIP B
+ *            │           FOH           │
+ *             ╲        CAT 1         ╱
+ *              CAT 2A  [CỔNG 3]  CAT 2B             ← upper ring (rest closed)
  * ```
+ * SEAT PLANS: every one of the 13 sections has its own plan with 168–234 positions
+ * (≈ 2,550 in total). Only one plan is drawn at a time, so the canvas always shows
+ * between 150 and 250 selectable objects.
  *
- * All values are world units (roughly "dp at zoom 1"). The generation is deterministic
- * (fixed random seed), so the same seats are booked on every launch and in unit tests.
+ * Generation is deterministic (fixed seed): same map and same sold seats on every run / test.
  */
-object MockCinemaHallFactory {
+object MockVenueFactory {
 
-    const val SEAT_SIZE = 32f
-    const val SEAT_GAP = 6f
-    const val SEAT_PITCH = SEAT_SIZE + SEAT_GAP
-    private const val AISLE_WIDTH = 48f
-    private const val ROW_LABEL_WIDTH = 40f
-    private const val MARGIN = 24f
-    private const val ZONE_HEADER_HEIGHT = 30f
-    private const val CROSS_AISLE_HEIGHT = 30f
+    // ---- Seat plans (section world units) ----------------------------------------------------
+    const val DOT_SIZE = 20f
+    const val TILE_SIZE = 20f
+    private const val SEAT_PITCH = 26f
+    private const val ROW_PITCH = 30f
+    private const val TILE_ROW_PITCH = 26f
+    private const val CURVE_RADIUS = 900f
+    private const val AISLE_EXTRA = 24f
+    private const val AISLE_THRESHOLD = 16
+    private const val ROW_LABEL_OFFSET = 28f
+    private const val PLAN_MARGIN = 28f
 
-    /** Number of single-seat columns in the LEFT, CENTER and RIGHT blocks. */
-    private val BLOCK_COLUMNS = intArrayOf(4, 10, 4)
-    private val BLOCKS = SeatBlock.entries
+    // ---- Overview bowl (radii from the stadium axis) -------------------------------------------
+    private const val HALF_STRAIGHT = 90f
+    private const val FIELD_RADIUS = 250f
+    private const val RING1_INNER = 254f
+    private const val RING1_LABEL = 270f
+    private const val RING1_INFO = 298f
+    private const val RING1_OUTER = 316f
+    private const val CONCOURSE_INNER = 320f
+    private const val CONCOURSE_OUTER = 346f
+    private const val RING2_INNER = 350f
+    private const val RING2_LABEL = 364f
+    private const val RING2_INFO = 384f
+    private const val RING2_OUTER = 397f
+    private const val WALL_RADIUS = 406f
+    private const val MARGIN = 18f
 
-    private val ALWAYS_LOCKED = setOf("A1", "A18", "D9", "D10", "H1", "L9")
+    private const val CX = WALL_RADIUS + MARGIN
+    private const val TOP_CENTER_Y = WALL_RADIUS + MARGIN
+    private const val CY = TOP_CENTER_Y + HALF_STRAIGHT
 
-    private data class ZoneSpec(
-        val id: String,
+    /** Seated plan: [rows] rows, first row has [firstRow] seats, each next row [growth] more. */
+    private data class SeatedPlan(val rows: Int, val firstRow: Int, val growth: Int)
+
+    /** Standing plan: a grid of numbered floor positions. */
+    private data class StandingPlan(val cols: Int, val rows: Int)
+
+    private data class SectionSpec(
+        val code: String,
         val name: String,
-        val type: SeatType,
-        val rows: String,
-        val bookedRatio: Float,
+        val tier: Tier,
+        val shape: ZoneShape,
+        val label: ZoneLabel,
+        val seated: SeatedPlan? = null,
+        val standing: StandingPlan? = null,
     )
 
-    private val ZONE_SPECS = listOf(
-        ZoneSpec("standard", "Ghế thường", SeatType.STANDARD, "ABCDE", bookedRatio = 0.25f),
-        ZoneSpec("vip", "Ghế VIP", SeatType.VIP, "FGHIJ", bookedRatio = 0.35f),
-        ZoneSpec("couple", "Ghế đôi Sweetbox", SeatType.COUPLE, "KL", bookedRatio = 0.30f),
+    private val BOOKED_RATIO = mapOf(
+        Tier.FANZONE to 0.55f, Tier.GA1 to 0.45f, Tier.GA2 to 0.32f,
+        Tier.SVIP to 0.50f, Tier.VIP to 0.38f, Tier.CAT1 to 0.30f, Tier.CAT2 to 0.22f,
     )
 
-    fun create(seed: Long = 2024L): CinemaHall {
+    private val ALWAYS_LOCKED = setOf(
+        "CAT1-A-8", "CAT1-A-9", "CAT1-A-10", // camera platform
+        "FZA-A-1", "FZB-A-12", // security posts at the barricade
+        "SVIPA-A-1", "SVIPB-A-14", // wheelchair companion spots kept by the organiser
+    )
+
+    fun create(seed: Long = 2026L): Venue {
         val random = Random(seed)
+        val track = StadiumTrack(CX, CY, HALF_STRAIGHT)
 
-        // ---- Horizontal geometry -----------------------------------------------------------
-        val blockWidths = FloatArray(BLOCK_COLUMNS.size) { BLOCK_COLUMNS[it] * SEAT_PITCH - SEAT_GAP }
-        val blockLefts = FloatArray(BLOCK_COLUMNS.size)
-        var x = MARGIN + ROW_LABEL_WIDTH
-        for (i in BLOCK_COLUMNS.indices) {
-            blockLefts[i] = x
-            x += blockWidths[i] + AISLE_WIDTH
-        }
-        val seatAreaLeft = blockLefts.first()
-        val seatAreaRight = blockLefts.last() + blockWidths.last()
-        val worldRight = seatAreaRight + ROW_LABEL_WIDTH + MARGIN
-        val centerX = worldRight / 2f
+        // ---- Floor: stage set and pens ----------------------------------------------------------
+        val top = TOP_CENTER_Y - FIELD_RADIUS
+        val stage = WorldRect(CX - 160f, top + 72f, CX + 160f, top + 116f)
+        val ledScreens = listOf(
+            WorldRect(CX - 110f, top + 46f, CX + 110f, top + 54f),
+            WorldRect(CX - 180f, top + 84f, CX - 170f, top + 124f),
+            WorldRect(CX + 170f, top + 84f, CX + 180f, top + 124f),
+        )
+        val runway = WorldRect(CX - 12f, stage.bottom, CX + 12f, stage.bottom + 110f)
+        val bStage = Circle(CX, runway.bottom + 20f, 24f)
+        val fzTop = stage.bottom + 22f
+        val gaTop = bStage.cy + bStage.radius + 22f
+        val fzA = WorldRect(CX - 150f, fzTop, CX - 28f, fzTop + 80f)
+        val fzB = WorldRect(CX + 28f, fzTop, CX + 150f, fzTop + 80f)
+        val ga1A = WorldRect(CX - 180f, gaTop, CX - 36f, gaTop + 56f)
+        val ga1B = WorldRect(CX + 36f, gaTop, CX + 180f, gaTop + 56f)
+        val ga2A = WorldRect(CX - 180f, gaTop + 84f, CX - 36f, gaTop + 140f)
+        val ga2B = WorldRect(CX + 36f, gaTop + 84f, CX + 180f, gaTop + 140f)
+        val foh = WorldRect(CX - 30f, ga2A.bottom + 44f, CX + 30f, ga2A.bottom + 76f)
 
-        val labels = mutableListOf<MapLabel>()
-        val zones = mutableListOf<Zone>()
-        val seats = mutableListOf<Seat>()
-        val exits = mutableListOf<WorldRect>()
+        fun pen(code: String, name: String, tier: Tier, rect: WorldRect, plan: StandingPlan) =
+            SectionSpec(code, name, tier, ZoneShape.Pen(rect), ZoneLabel.At(rect.centerX, rect.centerY), standing = plan)
 
-        // ---- Screen + front exit -------------------------------------------------------------
-        val screen = WorldRect(blockLefts[0] + 40f, MARGIN + 8f, seatAreaRight - 40f, MARGIN + 26f)
-        labels += MapLabel("MÀN HÌNH", centerX, screen.bottom + 22f, LabelKind.SCREEN)
-        val frontExit = WorldRect(MARGIN, MARGIN, MARGIN + 60f, MARGIN + 22f)
-        exits += frontExit
-        labels += MapLabel("EXIT", frontExit.centerX, frontExit.centerY, LabelKind.EXIT)
-
-        // ---- Zones and seats -------------------------------------------------------------------
-        var y = screen.bottom + 64f
-        val firstRowTop = y + ZONE_HEADER_HEIGHT
-        var lastRowBottom = y
-
-        for (spec in ZONE_SPECS) {
-            val zoneTop = y
-            labels += MapLabel(
-                "${spec.name.uppercase()}  ·  ${formatPrice(spec.type.price)}",
-                centerX,
-                y + ZONE_HEADER_HEIGHT / 2f - 2f,
-                LabelKind.ZONE,
+        fun band(code: String, name: String, tier: Tier, ring2: Boolean, p0: Float, p1: Float, plan: SeatedPlan) =
+            SectionSpec(
+                code, name, tier,
+                if (ring2) ZoneShape.Band(RING2_INNER, RING2_OUTER, p0, p1) else ZoneShape.Band(RING1_INNER, RING1_OUTER, p0, p1),
+                ZoneLabel.Along(if (ring2) RING2_LABEL else RING1_LABEL, p0, p1),
+                seated = plan,
             )
-            y += ZONE_HEADER_HEIGHT
 
-            for (row in spec.rows) {
-                val rowCenterY = y + SEAT_SIZE / 2f
-                labels += MapLabel(row.toString(), MARGIN + ROW_LABEL_WIDTH / 2f, rowCenterY, LabelKind.ROW)
-                labels += MapLabel(row.toString(), worldRight - MARGIN - ROW_LABEL_WIDTH / 2f, rowCenterY, LabelKind.ROW)
+        val specs = listOf(
+            pen("FZA", "FANZONE A", Tier.FANZONE, fzA, StandingPlan(cols = 12, rows = 16)),
+            pen("FZB", "FANZONE B", Tier.FANZONE, fzB, StandingPlan(cols = 12, rows = 16)),
+            pen("GA1A", "GA 1A", Tier.GA1, ga1A, StandingPlan(cols = 14, rows = 14)),
+            pen("GA1B", "GA 1B", Tier.GA1, ga1B, StandingPlan(cols = 14, rows = 14)),
+            pen("GA2A", "GA 2A", Tier.GA2, ga2A, StandingPlan(cols = 14, rows = 12)),
+            pen("GA2B", "GA 2B", Tier.GA2, ga2B, StandingPlan(cols = 14, rows = 12)),
+            band("SVIPB", "SVIP B", Tier.SVIP, ring2 = false, 0.42f, 1.50f, SeatedPlan(rows = 10, firstRow = 14, growth = 1)),
+            band("VIPB", "VIP B", Tier.VIP, ring2 = false, 1.56f, 2.30f, SeatedPlan(rows = 12, firstRow = 14, growth = 1)),
+            band("CAT1", "CAT 1", Tier.CAT1, ring2 = false, 2.36f, 2.64f, SeatedPlan(rows = 10, firstRow = 16, growth = 1)),
+            band("VIPA", "VIP A", Tier.VIP, ring2 = false, 2.70f, 3.44f, SeatedPlan(rows = 12, firstRow = 14, growth = 1)),
+            band("SVIPA", "SVIP A", Tier.SVIP, ring2 = false, 3.50f, 4.58f, SeatedPlan(rows = 10, firstRow = 14, growth = 1)),
+            band("CAT2B", "CAT 2B", Tier.CAT2, ring2 = true, 2.08f, 2.44f, SeatedPlan(rows = 9, firstRow = 18, growth = 1)),
+            band("CAT2A", "CAT 2A", Tier.CAT2, ring2 = true, 2.56f, 2.92f, SeatedPlan(rows = 9, firstRow = 18, growth = 1)),
+        )
 
-                var number = 1
-                for ((blockIndex, block) in BLOCKS.withIndex()) {
-                    val isCouple = spec.type == SeatType.COUPLE
-                    val seatsInBlock = if (isCouple) BLOCK_COLUMNS[blockIndex] / 2 else BLOCK_COLUMNS[blockIndex]
-                    val seatWidth = if (isCouple) SEAT_SIZE * 2 + SEAT_GAP else SEAT_SIZE
-                    val step = seatWidth + SEAT_GAP
-                    for (i in 0 until seatsInBlock) {
-                        val left = blockLefts[blockIndex] + i * step
-                        val id = "$row$number"
-                        seats += Seat(
-                            id = id,
-                            row = row,
-                            number = number,
-                            type = spec.type,
-                            status = mockStatus(id, spec.bookedRatio, random),
-                            block = block,
-                            zoneId = spec.id,
-                            bounds = WorldRect(left, y, left + seatWidth, y + SEAT_SIZE),
-                        )
-                        number++
-                    }
-                }
-                y += SEAT_PITCH
-            }
-            lastRowBottom = y - SEAT_GAP
-            zones += Zone(
-                id = spec.id,
-                name = spec.name,
-                type = spec.type,
-                bounds = WorldRect(seatAreaLeft - 10f, zoneTop, seatAreaRight + 10f, lastRowBottom + 8f),
-            )
-            y += CROSS_AISLE_HEIGHT
-        }
+        val sections = specs.map { spec -> buildSection(spec, track, random) }
 
-        // ---- Aisles: two vertical aisles + back walkway ---------------------------------------
-        val aisles = mutableListOf<WorldRect>()
-        for (i in 0 until BLOCK_COLUMNS.size - 1) {
-            val aisleLeft = blockLefts[i] + blockWidths[i] + 8f
-            val aisleRight = blockLefts[i + 1] - 8f
-            aisles += WorldRect(aisleLeft, firstRowTop - 6f, aisleRight, lastRowBottom + 18f)
-        }
-        val walkwayTop = lastRowBottom + 18f
-        val walkway = WorldRect(MARGIN, walkwayTop, worldRight - MARGIN, walkwayTop + 30f)
-        aisles += walkway
+        val closedZones = listOf(
+            Zone("TECH", "Khu kỹ thuật", ZoneShape.Band(RING1_INNER, RING1_OUTER, 4.64f, 5.36f), ZoneLabel.Along(RING1_LABEL + 8f, 4.64f, 5.36f)),
+            Zone(
+                "UPPER", "Khán đài tầng 2 · Không mở bán",
+                ZoneShape.Band(RING2_INNER, RING2_OUTER, 2.98f, 7.02f), ZoneLabel.Along(RING2_LABEL + 10f, 4.25f, 5.75f),
+            ),
+        )
 
-        // ---- Entrances at the back ------------------------------------------------------------
-        val entranceLeft = WorldRect(MARGIN, walkway.bottom + 6f, MARGIN + 80f, walkway.bottom + 28f)
-        val entranceRight = WorldRect(worldRight - MARGIN - 80f, entranceLeft.top, worldRight - MARGIN, entranceLeft.bottom)
-        exits += entranceLeft
-        exits += entranceRight
-        labels += MapLabel("LỐI VÀO", entranceLeft.centerX, entranceLeft.centerY, LabelKind.EXIT)
-        labels += MapLabel("LỐI VÀO", entranceRight.centerX, entranceRight.centerY, LabelKind.EXIT)
+        // Gates sit where nothing is drawn behind them: two corners next to the stage and the
+        // main gate in the stairway gap between CAT 2B and CAT 2A.
+        val gates = listOf(gate(track, "CỔNG 1", 4.50f), gate(track, "CỔNG 2", 0.50f), gate(track, "CỔNG 3", 2.50f))
 
-        return CinemaHall(
-            name = "Phòng chiếu 03",
-            movieTitle = "Hành Tinh Cát (Mock)",
-            showtime = "19:30 · 23/11",
-            bounds = WorldRect(0f, 0f, worldRight, entranceLeft.bottom + MARGIN),
-            screen = screen,
-            aisles = aisles,
-            exits = exits,
-            zones = zones,
-            labels = labels,
-            seats = seats,
+        return Venue(
+            eventTitle = "Đêm nhạc Ánh Sao 2026",
+            venueName = "Sân vận động CNTN",
+            showTime = "20:00 · Thứ Bảy, 28/11/2026",
+            bounds = WorldRect(0f, 0f, CX * 2f, CY + HALF_STRAIGHT + WALL_RADIUS + MARGIN),
+            track = track,
+            fieldRadius = FIELD_RADIUS,
+            concourseInner = CONCOURSE_INNER,
+            concourseOuter = CONCOURSE_OUTER,
+            wallRadius = WALL_RADIUS,
+            stage = stage,
+            runway = runway,
+            bStage = bStage,
+            ledScreens = ledScreens,
+            foh = foh,
+            closedZones = closedZones,
+            sections = sections,
+            gates = gates,
         )
     }
 
-    private fun mockStatus(id: String, bookedRatio: Float, random: Random): SeatStatus {
-        // Always draw from the generator so every seat consumes exactly one value (stable data).
-        val roll = random.nextFloat()
-        return when {
-            id in ALWAYS_LOCKED -> SeatStatus.LOCKED
-            roll < bookedRatio -> SeatStatus.BOOKED
-            roll > 0.98f -> SeatStatus.LOCKED
-            else -> SeatStatus.AVAILABLE
+    /** Radius of the second (availability) text line for a band, used by the renderer. */
+    fun infoRadius(band: ZoneShape.Band): Float = if (band.innerRadius >= RING2_INNER) RING2_INFO else RING1_INFO
+
+    // ================================================================= section plans
+
+    private class RawSeat(val row: Int, val rowLabel: String, val number: Int, val x: Float, val y: Float)
+
+    private fun buildSection(spec: SectionSpec, track: StadiumTrack, random: Random): Section {
+        val raw = mutableListOf<RawSeat>()
+        val labels = mutableListOf<RowLabel>()
+        val rows: Int
+        if (spec.seated != null) {
+            rows = spec.seated.rows
+            seatedLayout(spec.seated, raw, labels)
+        } else {
+            rows = spec.standing!!.rows
+            standingLayout(spec.standing, raw, labels)
+        }
+
+        // Normalise: stage marker on top, everything shifted to positive coordinates.
+        val half = DOT_SIZE / 2f
+        val minX = minOf(raw.minOf { it.x - half }, labels.minOf { it.x - 12f })
+        val maxX = maxOf(raw.maxOf { it.x + half }, labels.maxOf { it.x + 12f })
+        val minY = raw.minOf { it.y - half }
+        val maxY = raw.maxOf { it.y + half }
+        val markerWidth = 240f
+        val markerHeight = 30f
+        val dx = PLAN_MARGIN - minX
+        val dy = PLAN_MARGIN + markerHeight + 34f - minY
+        val width = maxX - minX + 2 * PLAN_MARGIN
+        val planCenter = width / 2f
+
+        val shape = if (spec.seated != null) SeatShape.DOT else SeatShape.TILE
+        val seats = raw.map { r ->
+            val id = "${spec.code}-${r.rowLabel}-${r.number}"
+            Seat(
+                id = id, sectionCode = spec.code, sectionName = spec.name, rowLabel = r.rowLabel, number = r.number,
+                tier = spec.tier, status = mockStatus(id, spec.tier, r.row.toFloat() / (rows - 1).coerceAtLeast(1), random),
+                shape = shape, cx = r.x + dx, cy = r.y + dy, size = if (shape == SeatShape.DOT) DOT_SIZE else TILE_SIZE,
+            )
+        }
+        return Section(
+            code = spec.code,
+            name = spec.name,
+            tier = spec.tier,
+            overviewShape = spec.shape,
+            overviewLabel = spec.label,
+            hitPolygon = hitPolygon(spec.shape, track),
+            seats = seats,
+            bounds = WorldRect(0f, 0f, width, maxY + dy + PLAN_MARGIN),
+            rowLabels = labels.map { RowLabel(it.text, it.x + dx, it.y + dy) },
+            stageMarker = WorldRect(planCenter - markerWidth / 2f, PLAN_MARGIN, planCenter + markerWidth / 2f, PLAN_MARGIN + markerHeight),
+        )
+    }
+
+    /**
+     * Rows are concentric arcs whose centre lies far beyond the top edge (towards the stage),
+     * so every row bends slightly around the stage like a real stand. Long rows get a centre aisle.
+     */
+    private fun seatedLayout(plan: SeatedPlan, out: MutableList<RawSeat>, labels: MutableList<RowLabel>) {
+        for (row in 0 until plan.rows) {
+            val count = plan.firstRow + plan.growth * row
+            val radius = CURVE_RADIUS + row * ROW_PITCH
+            val split = count > AISLE_THRESHOLD
+            val leftCount = count / 2
+            val offsets = FloatArray(count) { j ->
+                val base = (j - (count - 1) / 2f) * SEAT_PITCH
+                if (!split) base else base + if (j < leftCount) -AISLE_EXTRA / 2f else AISLE_EXTRA / 2f
+            }
+            val rowLabel = rowLetter(row)
+            offsets.forEachIndexed { j, s ->
+                val p = arcPoint(radius, s)
+                out += RawSeat(row, rowLabel, j + 1, p.x, p.y)
+            }
+            val l = arcPoint(radius, offsets.first() - ROW_LABEL_OFFSET)
+            val r = arcPoint(radius, offsets.last() + ROW_LABEL_OFFSET)
+            labels += RowLabel(rowLabel, l.x, l.y)
+            labels += RowLabel(rowLabel, r.x, r.y)
         }
     }
 
-    private fun formatPrice(price: Long): String {
-        val thousands = price / 1000
-        return "${thousands}.000đ"
+    private fun arcPoint(radius: Float, arcOffset: Float): Point {
+        val theta = arcOffset / radius
+        return Point(radius * sin(theta), radius * cos(theta) - CURVE_RADIUS)
+    }
+
+    /** Standing floor: a grid of numbered positions with a centre walkway. */
+    private fun standingLayout(plan: StandingPlan, out: MutableList<RawSeat>, labels: MutableList<RowLabel>) {
+        val leftCount = plan.cols / 2
+        for (row in 0 until plan.rows) {
+            val y = row * TILE_ROW_PITCH
+            val rowLabel = rowLetter(row)
+            var firstX = 0f
+            var lastX = 0f
+            for (c in 0 until plan.cols) {
+                val x = (c - (plan.cols - 1) / 2f) * SEAT_PITCH + if (c < leftCount) -AISLE_EXTRA / 2f else AISLE_EXTRA / 2f
+                if (c == 0) firstX = x
+                lastX = x
+                out += RawSeat(row, rowLabel, c + 1, x, y)
+            }
+            labels += RowLabel(rowLabel, firstX - ROW_LABEL_OFFSET, y)
+            labels += RowLabel(rowLabel, lastX + ROW_LABEL_OFFSET, y)
+        }
+    }
+
+    private fun rowLetter(index: Int): String = ('A' + index).toString()
+
+    private fun hitPolygon(shape: ZoneShape, track: StadiumTrack): List<Point> = when (shape) {
+        is ZoneShape.Band ->
+            track.polyline(shape.outerRadius, shape.p0, shape.p1) + track.polyline(shape.innerRadius, shape.p1, shape.p0)
+        is ZoneShape.Pen -> with(shape.rect) {
+            listOf(Point(left, top), Point(right, top), Point(right, bottom), Point(left, bottom))
+        }
+    }
+
+    private fun gate(track: StadiumTrack, name: String, p: Float): Gate {
+        val c = track.point(RING2_LABEL + 14f, p)
+        return Gate(name, WorldRect(c.x - 30f, c.y - 10f, c.x + 30f, c.y + 10f))
+    }
+
+    /** Front rows (rowFraction 0) sell faster than back rows (rowFraction 1). */
+    private fun mockStatus(id: String, tier: Tier, rowFraction: Float, random: Random): SeatStatus {
+        // Always consume one random value per seat so the data stays stable.
+        val roll = random.nextFloat()
+        val bookedRatio = BOOKED_RATIO.getValue(tier) * (1.3f - 0.6f * rowFraction)
+        return when {
+            id in ALWAYS_LOCKED -> SeatStatus.LOCKED
+            roll < bookedRatio -> SeatStatus.BOOKED
+            roll > 0.99f -> SeatStatus.LOCKED
+            else -> SeatStatus.AVAILABLE
+        }
     }
 }

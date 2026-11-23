@@ -6,7 +6,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.CinemaSeatMap">
+        android:theme="@style/Theme.ConcertSeatMap">
 
         <!-- No configChanges: rotation recreates the Activity; state survives via ViewModel,
              SavedStateHandle and SeatMapView.onSaveInstanceState (camera). -->

@@ -1,16 +1,18 @@
-package com.cntn.cinemaseatmap.ui
+package com.cntn.concertseatmap.ui
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import com.cntn.cinemaseatmap.R
-import com.cntn.cinemaseatmap.data.CinemaRepository
-import com.cntn.cinemaseatmap.data.model.CinemaHall
-import com.cntn.cinemaseatmap.data.model.SeatType
-import com.cntn.cinemaseatmap.state.SeatBookingEngine
-import com.cntn.cinemaseatmap.state.SeatFilter
-import com.cntn.cinemaseatmap.state.SeatMapState
-import com.cntn.cinemaseatmap.state.TapOutcome
-import com.cntn.cinemaseatmap.ui.map.SeatRenderSnapshot
+import com.cntn.concertseatmap.R
+import com.cntn.concertseatmap.data.VenueRepository
+import com.cntn.concertseatmap.data.model.Category
+import com.cntn.concertseatmap.data.model.Venue
+import com.cntn.concertseatmap.state.SeatBookingEngine
+import com.cntn.concertseatmap.state.SeatFilter
+import com.cntn.concertseatmap.state.SeatMapState
+import com.cntn.concertseatmap.state.TapOutcome
+import com.cntn.concertseatmap.ui.map.MapSnapshot
+import com.cntn.concertseatmap.ui.map.OverviewSnapshot
+import com.cntn.concertseatmap.ui.map.SectionSnapshot
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,20 +27,26 @@ import kotlinx.coroutines.flow.receiveAsFlow
  *  - Survives process death because every change is written to [SavedStateHandle].
  *  - All rules live in [SeatBookingEngine] (pure, unit-tested); this class only wires them.
  */
-class CinemaViewModel(private val savedState: SavedStateHandle) : ViewModel() {
+class ConcertViewModel(private val savedState: SavedStateHandle) : ViewModel() {
 
-    val hall: CinemaHall = CinemaRepository.hall
-    private val engine = SeatBookingEngine(hall)
+    val venue: Venue = VenueRepository.venue
+    private val engine = SeatBookingEngine(venue)
 
     private var state: SeatMapState = restoreState()
 
     private val _uiState = MutableStateFlow(buildUiState(state))
-    val uiState: StateFlow<CinemaUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<ConcertUiState> = _uiState.asStateFlow()
 
     private val _messages = Channel<UiMessage>(Channel.BUFFERED)
     val messages: Flow<UiMessage> = _messages.receiveAsFlow()
 
     // ============================================================== intents: canvas
+
+    /** Overview level: tapping a section opens its seat plan. */
+    fun onSectionTapped(sectionCode: String) = commit(engine.openSection(state, sectionCode))
+
+    /** Back to the stadium overview (selection, focus and filter are kept). */
+    fun closeSection() = commit(engine.openSection(state, null))
 
     fun onSeatTapped(seatId: String) {
         val (newState, outcome) = engine.onSeatTapped(state, seatId)
@@ -52,9 +60,11 @@ class CinemaViewModel(private val savedState: SavedStateHandle) : ViewModel() {
 
     // ============================================================== intents: bottom sheet
 
-    fun focusSeat(seatId: String) = commit(engine.focus(state, seatId))
-
-    fun clearFocus() = commit(engine.focus(state, null))
+    /** "Locate" from the sheet: open the position's section and focus it. */
+    fun focusSeat(seatId: String) {
+        val section = venue.sectionOf(seatId) ?: return
+        commit(engine.openSection(engine.focus(state, seatId), section.code))
+    }
 
     fun toggleFocusedSeat() {
         val focusedId = state.focusedId ?: return
@@ -78,12 +88,12 @@ class CinemaViewModel(private val savedState: SavedStateHandle) : ViewModel() {
         if (state.selectedIds.isEmpty()) return
         val (newState, booked) = engine.confirmBooking(state)
         commit(newState)
-        send(R.string.msg_booked, booked.size, booked.joinToString(", ") { it.id })
+        send(R.string.msg_booked, booked.size, Labels.money(booked.sumOf { it.price }))
     }
 
-    // ============================================================== intents: filter / legend
+    // ============================================================== intents: filter
 
-    fun setTypeFilter(type: SeatType?) = updateFilter(state.filter.copy(type = type))
+    fun setCategoryFilter(category: Category?) = updateFilter(state.filter.copy(category = category))
 
     fun setOnlyAvailable(onlyAvailable: Boolean) = updateFilter(state.filter.copy(onlyAvailable = onlyAvailable))
 
@@ -93,8 +103,6 @@ class CinemaViewModel(private val savedState: SavedStateHandle) : ViewModel() {
     }
 
     fun clearFilters() = updateFilter(SeatFilter())
-
-    fun setLegendVisible(visible: Boolean) = commit(state.copy(legendVisible = visible))
 
     private fun updateFilter(filter: SeatFilter) {
         if (filter == state.filter) return
@@ -110,34 +118,44 @@ class CinemaViewModel(private val savedState: SavedStateHandle) : ViewModel() {
         _uiState.value = buildUiState(newState)
     }
 
-    private fun buildUiState(s: SeatMapState): CinemaUiState {
-        val seats = hall.seats
-        val matches = BooleanArray(seats.size) { engine.matchesFilter(seats[it], s) }
-        val render = SeatRenderSnapshot(
-            displayStates = Array(seats.size) { engine.displayStateOf(seats[it], s) },
-            // Nothing is dimmed when no filter is active.
-            dimmed = BooleanArray(seats.size) { s.filter.isActive && !matches[it] },
-            focusedIndex = s.focusedId?.let { hall.indexOf(it) } ?: -1,
+    private fun buildUiState(s: SeatMapState): ConcertUiState {
+        val filterActive = s.filter.isActive
+        val searching = s.filter.normalizedQuery.isNotEmpty()
+
+        // Level 1: one entry per section.
+        val stats = Array(venue.sections.size) { engine.sectionStats(s, venue.sections[it]) }
+        val overview = OverviewSnapshot(
+            stats = stats,
+            dimmed = BooleanArray(stats.size) { filterActive && stats[it].matches == 0 },
+            highlighted = BooleanArray(stats.size) { searching && stats[it].matches > 0 },
         )
-        val selected = engine.selectedSeats(s).map { seat ->
-            SelectedSeatItem(seat, matchesFilter = matches[hall.indexOf(seat.id)])
-        }
-        val focused = s.focusedId?.let { hall.seatById(it) }?.let { seat ->
-            FocusedSeatInfo(
-                seat = seat,
-                displayState = engine.displayStateOf(seat, s),
-                zoneName = hall.zoneById(seat.zoneId)?.name.orEmpty(),
-                matchesFilter = matches[hall.indexOf(seat.id)],
+
+        // Level 2: only the open section's positions (150–250).
+        val open = s.openSectionCode?.let { venue.sectionByCode(it) }
+        val sectionSnapshot = open?.let { section ->
+            val seats = section.seats
+            SectionSnapshot(
+                sectionCode = section.code,
+                displayStates = Array(seats.size) { engine.displayStateOf(seats[it], s) },
+                // Nothing is dimmed when no filter is active.
+                dimmed = BooleanArray(seats.size) { filterActive && !engine.matchesFilter(seats[it], s) },
+                focusedIndex = s.focusedId?.let { section.indexOf(it) } ?: -1,
             )
         }
-        return CinemaUiState(
-            render = render,
+
+        val selected = engine.selectedSeats(s).map { seat -> SelectedSeatItem(seat, engine.matchesFilter(seat, s)) }
+        val focused = s.focusedId?.let { venue.seatById(it) }?.let { seat ->
+            FocusedSeatInfo(seat, engine.displayStateOf(seat, s), engine.matchesFilter(seat, s))
+        }
+        return ConcertUiState(
+            render = MapSnapshot(overview, sectionSnapshot),
+            openSection = open?.let { OpenSectionInfo(it, stats[venue.sections.indexOf(it)]) },
             filter = s.filter,
-            matchCount = matches.count { it },
+            matchCount = stats.sumOf { it.matches },
             selectedItems = selected,
+            priceLines = engine.priceLines(s),
             totalPrice = engine.totalPrice(s),
             focused = focused,
-            legendVisible = s.legendVisible,
         )
     }
 
@@ -159,24 +177,24 @@ class CinemaViewModel(private val savedState: SavedStateHandle) : ViewModel() {
         savedState[KEY_SELECTED] = ArrayList(s.selectedIds)
         savedState[KEY_FOCUSED] = s.focusedId
         savedState[KEY_BOOKED] = ArrayList(s.userBookedIds)
-        savedState[KEY_TYPE] = s.filter.type?.name
+        savedState[KEY_CATEGORY] = s.filter.category?.name
         savedState[KEY_ONLY_AVAILABLE] = s.filter.onlyAvailable
         savedState[KEY_QUERY] = s.filter.query
-        savedState[KEY_LEGEND] = s.legendVisible
+        savedState[KEY_OPEN_SECTION] = s.openSectionCode
     }
 
     private fun restoreState(): SeatMapState {
-        val validIds = { ids: List<String>? -> ids.orEmpty().filter { hall.seatById(it) != null }.distinct() }
+        val validIds = { ids: List<String>? -> ids.orEmpty().filter { venue.seatById(it) != null }.distinct() }
         return SeatMapState(
             selectedIds = validIds(savedState.get<ArrayList<String>>(KEY_SELECTED)),
-            focusedId = savedState.get<String>(KEY_FOCUSED)?.takeIf { hall.seatById(it) != null },
+            focusedId = savedState.get<String>(KEY_FOCUSED)?.takeIf { venue.seatById(it) != null },
             userBookedIds = validIds(savedState.get<ArrayList<String>>(KEY_BOOKED)).toSet(),
             filter = SeatFilter(
-                type = savedState.get<String>(KEY_TYPE)?.let { name -> SeatType.entries.firstOrNull { it.name == name } },
+                category = savedState.get<String>(KEY_CATEGORY)?.let { name -> Category.entries.firstOrNull { it.name == name } },
                 onlyAvailable = savedState.get<Boolean>(KEY_ONLY_AVAILABLE) ?: false,
                 query = savedState.get<String>(KEY_QUERY).orEmpty(),
             ),
-            legendVisible = savedState.get<Boolean>(KEY_LEGEND) ?: false,
+            openSectionCode = savedState.get<String>(KEY_OPEN_SECTION)?.takeIf { venue.sectionByCode(it) != null },
         )
     }
 
@@ -184,9 +202,9 @@ class CinemaViewModel(private val savedState: SavedStateHandle) : ViewModel() {
         const val KEY_SELECTED = "selected_ids"
         const val KEY_FOCUSED = "focused_id"
         const val KEY_BOOKED = "user_booked_ids"
-        const val KEY_TYPE = "filter_type"
+        const val KEY_CATEGORY = "filter_category"
         const val KEY_ONLY_AVAILABLE = "filter_only_available"
         const val KEY_QUERY = "filter_query"
-        const val KEY_LEGEND = "legend_visible"
+        const val KEY_OPEN_SECTION = "open_section"
     }
 }

@@ -1,12 +1,16 @@
-package com.cntn.cinemaseatmap
+package com.cntn.concertseatmap
 
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.widget.GridLayout
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -20,45 +24,59 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.cntn.cinemaseatmap.data.model.Seat
-import com.cntn.cinemaseatmap.data.model.SeatType
-import com.cntn.cinemaseatmap.databinding.ActivityMainBinding
-import com.cntn.cinemaseatmap.databinding.ItemLegendEntryBinding
-import com.cntn.cinemaseatmap.state.SeatBookingEngine
-import com.cntn.cinemaseatmap.state.SeatDisplayState
-import com.cntn.cinemaseatmap.state.SeatFilter
-import com.cntn.cinemaseatmap.ui.CinemaUiState
-import com.cntn.cinemaseatmap.ui.CinemaViewModel
-import com.cntn.cinemaseatmap.ui.Labels
-import com.cntn.cinemaseatmap.ui.UiMessage
-import com.cntn.cinemaseatmap.ui.legend.LegendSwatchView
-import com.cntn.cinemaseatmap.ui.map.SeatMapView
-import com.cntn.cinemaseatmap.ui.sheet.SelectedSeatAdapter
+import com.cntn.concertseatmap.data.model.Category
+import com.cntn.concertseatmap.data.model.Seat
+import com.cntn.concertseatmap.data.model.SeatShape
+import com.cntn.concertseatmap.data.model.Tier
+import com.cntn.concertseatmap.databinding.ActivityMainBinding
+import com.cntn.concertseatmap.databinding.DialogLegendBinding
+import com.cntn.concertseatmap.databinding.ItemLegendEntryBinding
+import com.cntn.concertseatmap.databinding.ItemPriceLineBinding
+import com.cntn.concertseatmap.state.SeatBookingEngine
+import com.cntn.concertseatmap.state.SeatDisplayState
+import com.cntn.concertseatmap.state.SeatFilter
+import com.cntn.concertseatmap.ui.ConcertUiState
+import com.cntn.concertseatmap.ui.ConcertViewModel
+import com.cntn.concertseatmap.ui.Labels
+import com.cntn.concertseatmap.ui.UiMessage
+import com.cntn.concertseatmap.ui.legend.LegendSwatchView
+import com.cntn.concertseatmap.ui.map.SeatGlyphPainter
+import com.cntn.concertseatmap.ui.map.SeatMapView
+import com.cntn.concertseatmap.ui.sheet.SelectedSeatAdapter
 import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.divider.MaterialDividerItemDecoration
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 /**
- * Wires views to [CinemaViewModel]. It holds no seat state itself:
- *  user action -> ViewModel intent -> new CinemaUiState -> render() updates canvas, filter bar and sheet.
+ * Wires views to [ConcertViewModel]. It holds no seat state itself:
+ *  user action -> ViewModel intent -> new ConcertUiState -> render() updates canvas, filter bar and sheet.
  */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var sheetBehavior: BottomSheetBehavior<View>
-    private val viewModel: CinemaViewModel by viewModels()
+    private val viewModel: ConcertViewModel by viewModels()
+
+    /** Pure view state (not business state): is the search field open? */
+    private var searchOpen = false
 
     private val selectedAdapter = SelectedSeatAdapter(
         onItemClick = { seat -> locateSeat(seat) },
         onRemoveClick = { seat -> viewModel.removeSelected(seat.id) },
     )
 
-    private val chipTypes by lazy {
+    private val closeSectionOnBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = viewModel.closeSection()
+    }
+
+    private val chipCategories by lazy {
         mapOf(
             binding.chipAll.id to null,
-            binding.chipStandard.id to SeatType.STANDARD,
-            binding.chipVip.id to SeatType.VIP,
-            binding.chipCouple.id to SeatType.COUPLE,
+            binding.chipStanding.id to Category.STANDING,
+            binding.chipVip.id to Category.VIP,
+            binding.chipStandard.id to Category.STANDARD,
         )
     }
 
@@ -70,14 +88,20 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        searchOpen = savedInstanceState?.getBoolean(KEY_SEARCH_OPEN) ?: false
         applyWindowInsets()
 
-        setupToolbar()
+        setupHeader()
         setupMap()
         setupFilterBar()
-        setupLegend()
+        setupLegendStrip()
         setupBottomSheet()
         observeViewModel()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_SEARCH_OPEN, searchOpen)
     }
 
     // ============================================================== setup
@@ -90,16 +114,30 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupToolbar() {
-        val hall = viewModel.hall
-        binding.toolbar.title = getString(R.string.hall_title, getString(R.string.app_name), hall.name)
-        binding.toolbar.subtitle = getString(R.string.hall_subtitle, hall.movieTitle, hall.showtime)
+    private fun setupHeader() {
+        val venue = viewModel.venue
+        binding.eventTitle.text = venue.eventTitle
+        binding.eventMeta.text = getString(R.string.event_meta, venue.venueName, venue.showTime)
+        binding.searchButton.setOnClickListener {
+            val hasQuery = binding.searchInput.text?.isNotEmpty() == true
+            searchOpen = !binding.searchLayout.isVisible || hasQuery
+            binding.searchLayout.isVisible = searchOpen
+            if (searchOpen) {
+                binding.searchInput.requestFocus()
+                getSystemService(InputMethodManager::class.java)?.showSoftInput(binding.searchInput, 0)
+            } else {
+                hideKeyboard(binding.searchInput)
+            }
+        }
     }
 
     private fun setupMap() = with(binding) {
-        seatMapView.setHall(viewModel.hall)
+        seatMapView.setVenue(viewModel.venue)
         seatMapView.bottomInset = resources.getDimension(R.dimen.sheet_peek_height)
+        // Leaves room for the floating section header (48dp + 2 x 12dp margins).
+        seatMapView.topInset = resources.getDimension(R.dimen.map_top_inset)
         seatMapView.listener = object : SeatMapView.Listener {
+            override fun onSectionTapped(sectionCode: String) = viewModel.onSectionTapped(sectionCode)
             override fun onSeatTapped(seatId: String) = viewModel.onSeatTapped(seatId)
             override fun onEmptyAreaTapped() = viewModel.onEmptyAreaTapped()
         }
@@ -107,13 +145,14 @@ class MainActivity : AppCompatActivity() {
         zoomOutButton.setOnClickListener { seatMapView.zoomOut() }
         // Reset View only moves the camera; filters and selection are kept on purpose.
         resetViewButton.setOnClickListener { seatMapView.resetView() }
-        legendButton.setOnClickListener { viewModel.setLegendVisible(!legendCard.isVisible) }
+        sectionBackButton.setOnClickListener { viewModel.closeSection() }
+        // System back closes the open section before leaving the app.
+        onBackPressedDispatcher.addCallback(this@MainActivity, closeSectionOnBack)
     }
 
     private fun setupFilterBar() = with(binding) {
-        typeChipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
-            val type = checkedIds.firstOrNull()?.let { chipTypes[it] }
-            viewModel.setTypeFilter(type)
+        categoryChipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
+            viewModel.setCategoryFilter(checkedIds.firstOrNull()?.let { chipCategories[it] })
         }
         chipOnlyAvailable.setOnCheckedChangeListener { _, checked -> viewModel.setOnlyAvailable(checked) }
         searchInput.doAfterTextChanged { viewModel.setQuery(it?.toString().orEmpty()) }
@@ -126,48 +165,102 @@ class MainActivity : AppCompatActivity() {
                 false
             }
         }
-        clearFilterButton.setOnClickListener { viewModel.clearFilters() }
-        emptyClearButton.setOnClickListener { viewModel.clearFilters() }
+        clearFilterButton.setOnClickListener { clearFilters() }
+        emptyClearButton.setOnClickListener { clearFilters() }
     }
 
-    private fun setupLegend() {
-        data class Entry(val labelRes: Int, val bind: (LegendSwatchView) -> Unit)
+    private fun clearFilters() {
+        viewModel.clearFilters()
+        searchOpen = false
+        hideKeyboard(binding.searchInput)
+    }
 
-        val entries = listOf(
-            Entry(R.string.legend_standard) { it.bindSeat(SeatType.STANDARD, SeatDisplayState.AVAILABLE) },
-            Entry(R.string.legend_selected) { it.bindSeat(SeatType.STANDARD, SeatDisplayState.SELECTED) },
-            Entry(R.string.legend_vip) { it.bindSeat(SeatType.VIP, SeatDisplayState.AVAILABLE) },
-            Entry(R.string.legend_booked) { it.bindSeat(SeatType.STANDARD, SeatDisplayState.BOOKED) },
-            Entry(R.string.legend_couple) { it.bindSeat(SeatType.COUPLE, SeatDisplayState.AVAILABLE) },
-            Entry(R.string.legend_locked) { it.bindSeat(SeatType.STANDARD, SeatDisplayState.LOCKED) },
-            Entry(R.string.legend_focused) { it.bindSeat(SeatType.STANDARD, SeatDisplayState.AVAILABLE, focused = true) },
-            Entry(R.string.legend_dimmed) { it.bindSeat(SeatType.STANDARD, SeatDisplayState.AVAILABLE, dimmed = true) },
-            Entry(R.string.legend_aisle) { it.bindStructure(LegendSwatchView.Kind.AISLE) },
-            Entry(R.string.legend_exit) { it.bindStructure(LegendSwatchView.Kind.EXIT) },
-        )
-        val inflater = LayoutInflater.from(this)
-        for (entry in entries) {
-            val item = ItemLegendEntryBinding.inflate(inflater, binding.legendGrid, false)
-            entry.bind(item.swatch)
-            item.label.setText(entry.labelRes)
-            binding.legendGrid.addView(item.root)
+    // ---- Legend: compact strip (always visible) + full dialog --------------------------------
+
+    private data class LegendEntry(val label: String, val bind: (LegendSwatchView) -> Unit)
+
+    private fun shapeOf(tier: Tier) = if (tier.category == Category.STANDING) SeatShape.TILE else SeatShape.DOT
+
+    private fun stateEntries() = listOf(
+        LegendEntry(getString(R.string.legend_selected)) { it.bindSeat(Tier.SVIP, SeatDisplayState.SELECTED) },
+        LegendEntry(getString(R.string.legend_booked)) { it.bindSeat(Tier.SVIP, SeatDisplayState.BOOKED) },
+        LegendEntry(getString(R.string.legend_locked)) { it.bindSeat(Tier.SVIP, SeatDisplayState.LOCKED) },
+    )
+
+    private fun tierEntries(compact: Boolean) = Tier.entries.map { tier ->
+        val price = if (compact) Labels.compactMoney(tier.price) else Labels.money(tier.price)
+        LegendEntry(getString(R.string.legend_tier_price, tier.displayName, price)) {
+            it.bindSeat(tier, SeatDisplayState.AVAILABLE, shapeOf(tier))
         }
     }
+
+    private fun setupLegendStrip() {
+        val entries = stateEntries() + tierEntries(compact = true)
+        entries.forEach { addLegendItem(binding.legendStrip, it) }
+        binding.legendButton.setOnClickListener { showFullLegend() }
+    }
+
+    private fun addLegendItem(parent: ViewGroup, entry: LegendEntry, cell: Boolean = false) {
+        val item = ItemLegendEntryBinding.inflate(LayoutInflater.from(this), parent, false)
+        entry.bind(item.swatch)
+        item.label.text = entry.label
+        if (cell) {
+            item.label.setTextColor(getColor(R.color.cs_text))
+            item.root.layoutParams = GridLayout.LayoutParams(
+                GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f),
+            ).apply {
+                width = 0
+                setMargins(0, 6.dp, 0, 6.dp)
+            }
+        }
+        parent.addView(item.root)
+    }
+
+    private fun showFullLegend() {
+        val dialog = DialogLegendBinding.inflate(layoutInflater)
+        val states = stateEntries() + listOf(
+            LegendEntry(getString(R.string.legend_focused)) { it.bindSeat(Tier.SVIP, SeatDisplayState.AVAILABLE, focused = true) },
+            LegendEntry(getString(R.string.legend_dimmed)) { it.bindSeat(Tier.SVIP, SeatDisplayState.AVAILABLE, dimmed = true) },
+            LegendEntry(getString(R.string.legend_seat_dot)) { it.bindSeat(Tier.CAT1, SeatDisplayState.AVAILABLE, SeatShape.DOT) },
+            LegendEntry(getString(R.string.legend_standing_tile)) { it.bindSeat(Tier.GA2, SeatDisplayState.AVAILABLE, SeatShape.TILE) },
+        )
+        val structure = listOf(
+            LegendEntry(getString(R.string.legend_stage)) { it.bindStructure(LegendSwatchView.Kind.STAGE) },
+            LegendEntry(getString(R.string.legend_gate)) { it.bindStructure(LegendSwatchView.Kind.GATE) },
+            LegendEntry(getString(R.string.legend_concourse)) { it.bindStructure(LegendSwatchView.Kind.CONCOURSE) },
+            LegendEntry(getString(R.string.legend_sold_out)) { it.bindStructure(LegendSwatchView.Kind.SOLD_OUT) },
+            LegendEntry(getString(R.string.legend_closed)) { it.bindStructure(LegendSwatchView.Kind.CLOSED) },
+        )
+        states.forEach { addLegendItem(dialog.legendStates, it, cell = true) }
+        tierEntries(compact = false).forEach { addLegendItem(dialog.legendTiers, it, cell = true) }
+        structure.forEach { addLegendItem(dialog.legendStructure, it, cell = true) }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.legend_title)
+            .setView(dialog.root)
+            .setPositiveButton(R.string.legend_close, null)
+            .show()
+    }
+
+    // ---- Bottom sheet -----------------------------------------------------------------------
 
     private fun setupBottomSheet() = with(binding) {
         sheetBehavior = BottomSheetBehavior.from(bottomSheet)
         // The expanded sheet must never cover the whole map.
+        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        if (landscape) {
+            // Short screen: narrow, centred sheet so both sides of the map stay visible.
+            // Set before the first layout pass (it does not depend on the view size).
+            sheetBehavior.maxWidth = (SHEET_MAX_WIDTH_LANDSCAPE_DP * resources.displayMetrics.density).toInt()
+        }
         coordinator.doOnLayout { parent ->
-            val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-            if (landscape) {
-                // Short screen: keep 60% height but narrow the sheet so both sides of the map stay visible.
-                sheetBehavior.maxWidth = (SHEET_MAX_WIDTH_LANDSCAPE_DP * resources.displayMetrics.density).toInt()
-                sheetBehavior.maxHeight = (parent.height * 0.6f).toInt()
+            sheetBehavior.maxHeight = if (landscape) {
+                (parent.height * 0.62f).toInt()
             } else {
-                // Portrait: at most 60% of the screen and at least 35% of the map area left uncovered.
+                // Portrait: at most 62% of the screen and at least 35% of the map area left uncovered.
                 val keepMapVisible = mapContainer.top + mapContainer.height * 0.35f
-                sheetBehavior.maxHeight = minOf(parent.height * 0.6f, parent.height - keepMapVisible).toInt()
+                minOf(parent.height * 0.62f, parent.height - keepMapVisible).toInt()
             }
+            bottomSheet.requestLayout()
         }
 
         sheetHeader.setOnClickListener {
@@ -177,15 +270,21 @@ class MainActivity : AppCompatActivity() {
                 BottomSheetBehavior.STATE_EXPANDED
             }
         }
-        bookButton.setOnClickListener { viewModel.confirmBooking() }
+        checkoutButton.setOnClickListener { viewModel.confirmBooking() }
         clearSelectionButton.setOnClickListener { viewModel.clearSelection() }
         toggleSeatButton.setOnClickListener { viewModel.toggleFocusedSeat() }
-        locateButton.setOnClickListener {
-            viewModel.uiState.value.focused?.let { locateSeat(it.seat) }
-        }
+        locateButton.setOnClickListener { viewModel.uiState.value.focused?.let { locateSeat(it.seat) } }
+
         selectedList.layoutManager = LinearLayoutManager(this@MainActivity)
         selectedList.adapter = selectedAdapter
         selectedList.itemAnimator = null // instant, flicker-free updates
+        selectedList.addItemDecoration(
+            MaterialDividerItemDecoration(this@MainActivity, MaterialDividerItemDecoration.VERTICAL).apply {
+                dividerColor = getColor(R.color.cs_outline)
+                dividerInsetStart = 68.dp
+                isLastItemDecorated = false
+            },
+        )
     }
 
     private fun observeViewModel() {
@@ -199,22 +298,41 @@ class MainActivity : AppCompatActivity() {
 
     // ============================================================== render
 
-    private fun render(state: CinemaUiState) {
+    private fun render(state: ConcertUiState) {
         binding.seatMapView.render(state.render)
+        renderLevel(state)
         renderFilter(state)
-        binding.legendCard.isVisible = state.legendVisible
-        binding.legendButton.isChecked = state.legendVisible
         renderSheetHeader(state)
         renderDetails(state)
         renderSelection(state)
     }
 
-    private fun renderFilter(state: CinemaUiState) = with(binding) {
+    /** Overview hint vs. section header ("← SVIP B · còn 102/185 chỗ"). */
+    private fun renderLevel(state: ConcertUiState) = with(binding) {
+        val open = state.openSection
+        closeSectionOnBack.isEnabled = open != null
+        overviewHint.isVisible = open == null
+        sectionHeader.isVisible = open != null
+        if (open == null) return@with
+        val section = open.section
+        sectionTitle.text = section.name
+        sectionSubtitle.text = getString(
+            R.string.section_subtitle,
+            Labels.money(section.tier.price),
+            getString(Labels.kind(section.seats.first().shape)),
+            open.stats.available,
+            open.stats.total,
+        )
+        sectionColor.backgroundTintList = ColorStateList.valueOf(getColor(SeatGlyphPainter.tierColorRes(section.tier)))
+    }
+
+    private fun renderFilter(state: ConcertUiState) = with(binding) {
         val filter = state.filter
-        val chipId = chipTypes.entries.first { it.value == filter.type }.key
-        if (typeChipGroup.checkedChipId != chipId) typeChipGroup.check(chipId)
+        val chipId = chipCategories.entries.first { it.value == filter.category }.key
+        if (categoryChipGroup.checkedChipId != chipId) categoryChipGroup.check(chipId)
         if (chipOnlyAvailable.isChecked != filter.onlyAvailable) chipOnlyAvailable.isChecked = filter.onlyAvailable
         if (searchInput.text?.toString().orEmpty() != filter.query) searchInput.setText(filter.query)
+        searchLayout.isVisible = searchOpen || filter.query.isNotEmpty()
 
         filterStatusBar.isVisible = filter.isActive
         val noResult = filter.isActive && state.matchCount == 0
@@ -226,58 +344,62 @@ class MainActivity : AppCompatActivity() {
             } else {
                 getString(R.string.filter_status, description, state.matchCount)
             }
-            filterStatusText.setTextColor(getColor(if (noResult) R.color.cinema_error else R.color.cinema_text_muted))
+            filterStatusText.setTextColor(getColor(if (noResult) R.color.cs_error else R.color.cs_text_muted))
         }
     }
 
     private fun describe(filter: SeatFilter): String = buildList {
-        filter.type?.let { add(getString(R.string.filter_part_type, getString(Labels.type(it)))) }
+        filter.category?.let { add(getString(R.string.filter_part_category, getString(Labels.category(it)))) }
         if (filter.onlyAvailable) add(getString(R.string.filter_part_available))
         if (filter.normalizedQuery.isNotEmpty()) add(getString(R.string.filter_part_query, filter.normalizedQuery))
     }.joinToString(" · ")
 
-    private fun renderSheetHeader(state: CinemaUiState) = with(binding) {
+    private fun renderSheetHeader(state: ConcertUiState) = with(binding) {
         val focused = state.focused
         val count = state.selectedItems.size
-        sheetTitle.text = when {
+        sheetContext.text = when {
             focused != null -> getString(
-                R.string.sheet_title_focused,
-                focused.seat.id,
-                getString(Labels.type(focused.seat.type)),
+                R.string.sheet_focused,
+                Labels.seatTitle(this@MainActivity, focused.seat),
                 getString(Labels.status(focused.displayState)),
             )
-            count > 0 -> getString(R.string.sheet_title_selection, count)
-            else -> getString(R.string.sheet_title_none)
+            state.openSection != null -> with(state.openSection) {
+                getString(R.string.sheet_section, section.name, stats.available, stats.total)
+            }
+            count > 0 -> getString(R.string.sheet_selection, count, state.selectedItems.joinToString(", ") { it.seat.id })
+            else -> getString(R.string.sheet_hint)
         }
-        sheetSubtitle.text = if (count > 0) {
-            getString(R.string.sheet_summary, count, Labels.money(state.totalPrice))
+        sheetTotal.text = if (count > 0) {
+            Labels.money(state.totalPrice)
+        } else if (state.openSection != null) {
+            getString(R.string.price_per_ticket, Labels.money(state.openSection.section.tier.price))
         } else {
-            getString(R.string.sheet_hint)
+            getString(R.string.price_from, Labels.money(Tier.entries.minOf { it.price }))
         }
-        bookButton.isEnabled = count > 0
-        bookButton.text = if (count > 0) getString(R.string.book_count, count) else getString(R.string.book)
+        checkoutButton.isEnabled = count > 0
+        checkoutButton.text = if (count > 0) getString(R.string.checkout_count, count) else getString(R.string.checkout)
     }
 
-    private fun renderDetails(state: CinemaUiState) = with(binding) {
+    private fun renderDetails(state: ConcertUiState) = with(binding) {
         val focused = state.focused
         detailsEmpty.isVisible = focused == null
         detailsContainer.isVisible = focused != null
         if (focused == null) return@with
 
         val seat = focused.seat
-        detailSwatch.bindSeat(seat.type, focused.displayState)
-        detailHeadline.text = getString(R.string.details_headline, seat.id)
-        detailBody.text = getString(
-            R.string.details_body,
-            focused.zoneName,
-            seat.row.toString(),
-            seat.number,
-            getString(Labels.block(seat.block)),
-            getString(Labels.type(seat.type)),
-            Labels.money(seat.price),
-            getString(Labels.status(focused.displayState)),
+        detailSwatch.bindSeat(seat.tier, focused.displayState, seat.shape)
+        detailTitle.text = Labels.seatTitle(this@MainActivity, seat)
+        detailSubtitle.text = getString(
+            R.string.details_subtitle,
+            seat.tier.displayName,
+            getString(Labels.category(seat.category)),
+            getString(Labels.kind(seat.shape)),
         )
+        detailPrice.text = Labels.money(seat.price)
+        detailCode.text = seat.id
+        styleStatusPill(focused.displayState)
         detailOutsideFilter.isVisible = !focused.matchesFilter
+
         val selectable = focused.displayState == SeatDisplayState.AVAILABLE || focused.displayState == SeatDisplayState.SELECTED
         toggleSeatButton.isVisible = selectable
         toggleSeatButton.setText(
@@ -285,19 +407,42 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun renderSelection(state: CinemaUiState) = with(binding) {
+    private fun styleStatusPill(displayState: SeatDisplayState) {
+        val (fg, bg) = when (displayState) {
+            SeatDisplayState.AVAILABLE -> getColor(R.color.cs_success).let { it to SeatGlyphPainter.withAlpha(it, 0.16f) }
+            SeatDisplayState.SELECTED -> getColor(R.color.cs_on_brand_container) to getColor(R.color.cs_brand_container)
+            SeatDisplayState.BOOKED -> getColor(R.color.cs_text_muted) to getColor(R.color.cs_surface_highest)
+            SeatDisplayState.LOCKED -> getColor(R.color.cs_warning).let { it to SeatGlyphPainter.withAlpha(it, 0.16f) }
+        }
+        binding.detailStatus.text = getString(Labels.status(displayState))
+        binding.detailStatus.setTextColor(fg)
+        binding.detailStatus.backgroundTintList = ColorStateList.valueOf(bg)
+    }
+
+    private fun renderSelection(state: ConcertUiState) = with(binding) {
         val items = state.selectedItems
-        selectedHeader.text = getString(R.string.selected_header, items.size, SeatBookingEngine.MAX_SELECTION)
+        selectedCount.text = getString(R.string.selected_count, items.size, SeatBookingEngine.MAX_SELECTION)
+        selectedEmpty.text = getString(R.string.selected_empty, SeatBookingEngine.MAX_SELECTION)
         selectedEmpty.isVisible = items.isEmpty()
         clearSelectionButton.isEnabled = items.isNotEmpty()
-        totalRow.isVisible = items.isNotEmpty()
-        totalText.text = Labels.money(state.totalPrice)
         selectedAdapter.submitList(items)
+
+        summarySection.isVisible = items.isNotEmpty()
+        summaryLines.removeAllViews()
+        for (line in state.priceLines) {
+            val row = ItemPriceLineBinding.inflate(layoutInflater, summaryLines, false)
+            val shape = shapeOf(line.tier)
+            row.swatch.bindSeat(line.tier, SeatDisplayState.AVAILABLE, shape)
+            row.lineLabel.text = getString(R.string.summary_line, line.tier.displayName, line.count)
+            row.lineAmount.text = Labels.money(line.subtotal)
+            summaryLines.addView(row.root)
+        }
+        summaryTotal.text = Labels.money(state.totalPrice)
     }
 
     // ============================================================== actions
 
-    /** Bottom sheet -> canvas: focus the seat, collapse the sheet and fly the camera to it. */
+    /** Bottom sheet -> canvas: focus the position, collapse the sheet and fly the camera to it. */
     private fun locateSeat(seat: Seat) {
         viewModel.focusSeat(seat.id)
         sheetBehavior.state = BottomSheetBehavior.STATE_COLLAPSED
@@ -314,7 +459,10 @@ class MainActivity : AppCompatActivity() {
         getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(view.windowToken, 0)
     }
 
+    private val Int.dp: Int get() = (this * resources.displayMetrics.density).toInt()
+
     private companion object {
         const val SHEET_MAX_WIDTH_LANDSCAPE_DP = 560
+        const val KEY_SEARCH_OPEN = "search_open"
     }
 }
