@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Height of the collapsed bottom sheet: handle (20) + header (60) + spacing. -->
+    <dimen name="sheet_peek_height">88dp</dimen>
+    <dimen name="map_control_size">40dp</dimen>
+    <dimen name="legend_swatch_width">30dp</dimen>
+    <dimen name="legend_swatch_height">22dp</dimen>
+</resources>

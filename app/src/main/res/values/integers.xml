@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LinearLayout orientation: 0 = horizontal, 1 = vertical -->
+    <integer name="top_bar_orientation">1</integer>
+</resources>
