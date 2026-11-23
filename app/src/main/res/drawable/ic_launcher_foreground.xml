@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Screen arc + 3x2 seats, inside the 66dp safe zone of a 108dp adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M30,40 Q54,30 78,40"
+        android:strokeWidth="4"
+        android:strokeColor="#FFE3ECFF"
+        android:strokeLineCap="round" />
+    <path android:fillColor="#FF4F6D9A" android:pathData="M30,50h13v11h-13z" />
+    <path android:fillColor="#FF2ECC71" android:pathData="M47.5,50h13v11h-13z" />
+    <path android:fillColor="#FF4F6D9A" android:pathData="M65,50h13v11h-13z" />
+    <path android:fillColor="#FFD4A419" android:pathData="M30,65h13v11h-13z" />
+    <path android:fillColor="#FFD4A419" android:pathData="M47.5,65h13v11h-13z" />
+    <path android:fillColor="#FF3A3F4C" android:pathData="M65,65h13v11h-13z" />
+</vector>

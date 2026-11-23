@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App chrome -->
+    <color name="cinema_background">#FF0E1220</color>
+    <color name="cinema_surface">#FF171C2E</color>
+    <color name="cinema_surface_high">#FF20263B</color>
+    <color name="cinema_primary">#FFFFB300</color>
+    <color name="cinema_on_primary">#FF2A1B00</color>
+    <color name="cinema_text">#FFE8EAF2</color>
+    <color name="cinema_text_muted">#FF9AA3B8</color>
+    <color name="cinema_error">#FFFF6B6B</color>
+
+    <!-- Map: hall structure -->
+    <color name="map_floor">#FF141A2B</color>
+    <color name="map_aisle">#FF1E2638</color>
+    <color name="map_aisle_line">#FF2D3850</color>
+    <color name="map_screen">#FFE3ECFF</color>
+    <color name="map_exit">#FF2E9E5B</color>
+    <color name="map_label">#FFB8C1D6</color>
+    <color name="map_zone_label">#FFE8EAF2</color>
+
+    <!-- Map: seats by type (available) -->
+    <color name="seat_standard">#FF4F6D9A</color>
+    <color name="seat_vip">#FFD4A419</color>
+    <color name="seat_couple">#FFD0457A</color>
+
+    <!-- Map: seats by state -->
+    <color name="seat_selected">#FF2ECC71</color>
+    <color name="seat_selected_border">#FFFFFFFF</color>
+    <color name="seat_booked">#FF3A3F4C</color>
+    <color name="seat_booked_mark">#FF8A90A0</color>
+    <color name="seat_locked_border">#FF7E8597</color>
+    <color name="seat_text">#FFFFFFFF</color>
+    <color name="seat_focus">#FF4FC3F7</color>
+
+    <color name="launcher_background">#FF0E1220</color>
+</resources>

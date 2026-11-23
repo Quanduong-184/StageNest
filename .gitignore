@@ -1,0 +1,25 @@
+# IDE
+.idea/
+*.iml
+
+# Gradle / Android build output
+.gradle/
+**/build/
+local.properties
+.kotlin/
+.externalNativeBuild/
+.cxx/
+captures/
+
+# Packages and signing
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Exam statement (not part of the source code)
+*.pdf

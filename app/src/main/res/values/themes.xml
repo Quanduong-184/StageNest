@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.CinemaSeatMap" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/cinema_primary</item>
+        <item name="colorOnPrimary">@color/cinema_on_primary</item>
+        <item name="colorPrimaryContainer">#FF4A3500</item>
+        <item name="colorOnPrimaryContainer">#FFFFDEA6</item>
+        <item name="colorSecondaryContainer">#FF2E3550</item>
+        <item name="colorOnSecondaryContainer">@color/cinema_text</item>
+        <item name="colorSurface">@color/cinema_surface</item>
+        <item name="colorSurfaceContainerLow">@color/cinema_surface</item>
+        <item name="colorSurfaceContainer">@color/cinema_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/cinema_surface_high</item>
+        <item name="colorOnSurface">@color/cinema_text</item>
+        <item name="colorOnSurfaceVariant">@color/cinema_text_muted</item>
+        <item name="colorError">@color/cinema_error</item>
+        <item name="android:colorBackground">@color/cinema_background</item>
+        <item name="android:windowBackground">@color/cinema_background</item>
+    </style>
+</resources>
