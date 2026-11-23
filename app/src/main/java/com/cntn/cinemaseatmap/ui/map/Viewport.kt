@@ -95,6 +95,13 @@ class Viewport {
 
     // ---------------------------------------------------------------- camera operations
 
+    /** Raw setter used to restore a previous camera (no clamping). */
+    fun setTransform(newScale: Float, newTranslateX: Float, newTranslateY: Float) {
+        scale = newScale
+        translateX = newTranslateX
+        translateY = newTranslateY
+    }
+
     /** Puts the default camera: whole hall fitted and centered in the available area. */
     fun resetToFit() {
         centerOn(content.centerX, content.centerY, fitScale())
