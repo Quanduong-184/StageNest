@@ -1,6 +1,6 @@
-package com.cntn.cinemaseatmap.ui.map
+package com.cntn.concertseatmap.ui.map
 
-import com.cntn.cinemaseatmap.data.model.WorldRect
+import com.cntn.concertseatmap.data.model.WorldRect
 import kotlin.math.max
 import kotlin.math.min
 
@@ -40,6 +40,13 @@ class Viewport {
     var insetBottom = 0f
         private set
 
+    /** Part of the view covered at the top (floating section header); excluded from "fit". */
+    var insetTop = 0f
+        private set
+
+    /** true: default camera hugs the top (stadium, stage first); false: content centred. */
+    var alignTop = true
+
     /** Inner padding used when fitting and as the pan "rubber band" margin, in screen pixels. */
     var edgePadding = 0f
 
@@ -48,10 +55,10 @@ class Viewport {
 
     val hasSize: Boolean get() = viewWidth > 0f && viewHeight > 0f
 
-    /** Visible area (above the bottom inset) in screen coordinates. */
-    val availableHeight: Float get() = max(1f, viewHeight - insetBottom)
+    /** Visible area (between the top and bottom insets) in screen coordinates. */
+    val availableHeight: Float get() = max(1f, viewHeight - insetTop - insetBottom)
     val availableCenterX: Float get() = viewWidth / 2f
-    val availableCenterY: Float get() = availableHeight / 2f
+    val availableCenterY: Float get() = insetTop + availableHeight / 2f
 
     // ---------------------------------------------------------------- coordinate conversion
 
@@ -71,10 +78,11 @@ class Viewport {
         updateScaleLimits()
     }
 
-    fun setViewSize(width: Float, height: Float, bottomInset: Float) {
+    fun setViewSize(width: Float, height: Float, bottomInset: Float, topInset: Float = 0f) {
         viewWidth = width
         viewHeight = height
         insetBottom = bottomInset.coerceIn(0f, height * 0.5f)
+        insetTop = topInset.coerceIn(0f, height * 0.25f)
         updateScaleLimits()
     }
 
@@ -102,9 +110,23 @@ class Viewport {
         translateY = newTranslateY
     }
 
-    /** Puts the default camera: whole hall fitted and centered in the available area. */
+    /**
+     * Default camera: whole content fitted, centred horizontally; vertically aligned to the TOP
+     * of the visible area when [alignTop] (stadium: stage first, like ticketing apps), else centred.
+     */
     fun resetToFit() {
-        centerOn(content.centerX, content.centerY, fitScale())
+        centerOn(fitCenterWorldX(), fitCenterWorldY(), fitScale())
+    }
+
+    fun fitCenterWorldX(): Float = content.centerX
+
+    /** World y that must sit at the middle of the visible area so the content top touches the padding. */
+    fun fitCenterWorldY(): Float {
+        val s = fitScale()
+        if (!alignTop) return content.centerY
+        val topAligned = content.top - edgePadding / s + availableHeight / (2f * s)
+        // Equal to centerY when the content fills the height; larger when there is spare room.
+        return maxOf(topAligned, content.centerY)
     }
 
     /** Places world point (worldX, worldY) at the center of the available area with [newScale]. */
@@ -148,17 +170,18 @@ class Viewport {
      * The bound is continuous in `scale`, so there is no jump while zooming.
      */
     fun clampTranslation() {
-        translateX = clampAxis(translateX, content.left, content.right, viewWidth)
-        translateY = clampAxis(translateY, content.top, content.bottom, availableHeight)
+        translateX = clampAxis(translateX, content.left, content.right, 0f, viewWidth)
+        translateY = clampAxis(translateY, content.top, content.bottom, insetTop, availableHeight)
     }
 
-    private fun clampAxis(t: Float, worldStart: Float, worldEnd: Float, viewSize: Float): Float {
+    /** Visible range on this axis is [viewStart, viewStart + viewSize] in screen pixels. */
+    private fun clampAxis(t: Float, worldStart: Float, worldEnd: Float, viewStart: Float, viewSize: Float): Float {
         val contentSize = (worldEnd - worldStart) * scale
         val minVisible = min(viewSize - edgePadding, contentSize * MIN_VISIBLE_FRACTION)
-        // content start on screen (worldStart * s + t) <= viewSize - minVisible
-        val maxT = viewSize - minVisible - worldStart * scale
-        // content end on screen (worldEnd * s + t) >= minVisible
-        val minT = minVisible - worldEnd * scale
+        // content start on screen (worldStart * s + t) <= viewStart + viewSize - minVisible
+        val maxT = viewStart + viewSize - minVisible - worldStart * scale
+        // content end on screen (worldEnd * s + t) >= viewStart + minVisible
+        val minT = viewStart + minVisible - worldEnd * scale
         return if (minT <= maxT) t.coerceIn(minT, maxT) else (minT + maxT) / 2f
     }
 
