@@ -61,14 +61,3 @@ Canvas cấp khu có **168–234 vị trí**, nằm trong khoảng 150–250 c�
 2. **Ô tìm kiếm chưa đóng khi xóa lọc:** `clearFilters()` đã cập nhật `searchOpen` trước khi phát state, đồng bộ trạng thái ô tìm kiếm với bộ lọc.
 
 TalkBack chưa hỗ trợ từng vị trí trên Canvas. Đặt vé sử dụng dữ liệu mô phỏng trong phiên, không có API thanh toán hoặc cơ sở dữ liệu.
-
-## 5. Ảnh kiểm tra trên Samsung
-
-Ảnh chụp trên Samsung Galaxy A30, đã cắt thanh trạng thái và thanh điều hướng hệ thống.
-
-- [Dọc: 4 vé, bộ lọc VIP và khu SVIP B](verification/samsung-portrait.png).
-- [Ngang sau bản sửa: ba nút bản đồ hiển thị đầy đủ; 4 vé và bộ lọc được giữ](verification/samsung-landscape.png).
-- [Tìm kiếm không có kết quả, vẫn giữ 4 vé và tổng tiền](verification/samsung-empty-search.png).
-- [Danh sách 4 vé trong Bottom Sheet, có thể cuộn và xóa từng vé](verification/samsung-selected-list.png).
-
-Video minh họa được ghi trước lần sửa bố trí nút ngang; ảnh và kết quả kiểm tra trong tài liệu này thể hiện bản sửa hiện tại.
