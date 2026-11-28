@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Design tokens. Dark, neutral chrome so the coloured ticket tiers carry the map.
+        One brand colour (vermilion) is reserved for ACTION: primary button, focus, checked chips.
+    -->
+    <color name="cs_bg">#FF0B0C12</color>
+    <color name="cs_surface">#FF13151D</color>
+    <color name="cs_surface_high">#FF1A1D27</color>
+    <color name="cs_surface_highest">#FF232733</color>
+    <color name="cs_outline">#FF2E3342</color>
+    <color name="cs_outline_variant">#FF21242F</color>
+    <color name="cs_text">#FFF2F3F7</color>
+    <color name="cs_text_muted">#FF9BA1B2</color>
+    <color name="cs_text_subtle">#FF676D7E</color>
+
+    <color name="cs_brand">#FFFF5A36</color>
+    <color name="cs_on_brand">#FFFFFFFF</color>
+    <color name="cs_brand_container">#FF3A1A13</color>
+    <color name="cs_on_brand_container">#FFFFD7CC</color>
+
+    <color name="cs_success">#FF34D399</color>
+    <color name="cs_warning">#FFFBBF24</color>
+    <color name="cs_error">#FFFF6B6B</color>
+
+    <!-- Ticket tiers (distinct hues; none collides with the brand or the "selected" white) -->
+    <color name="tier_fanzone">#FFFF4FA3</color>
+    <color name="tier_ga1">#FFA06BFF</color>
+    <color name="tier_ga2">#FF5B7CFF</color>
+    <color name="tier_svip">#FF19C98A</color>
+    <color name="tier_vip">#FFB5E64A</color>
+    <color name="tier_cat1">#FF3CC4F2</color>
+    <color name="tier_cat2">#FFF7C843</color>
+
+    <!-- Position states -->
+    <color name="seat_selected">#FFFFFFFF</color>
+    <color name="seat_selected_mark">#FF0B0C12</color>
+    <color name="seat_label_on_tier">#CC0B0C12</color>
+    <color name="seat_booked">#FF2B2F3B</color>
+    <color name="seat_booked_mark">#FF555B6D</color>
+    <color name="seat_locked_fill">#FF15171F</color>
+    <color name="seat_locked_stroke">#FF6A7083</color>
+
+    <!-- Venue structure -->
+    <color name="map_wall">#FF1C1F2A</color>
+    <color name="map_wall_stroke">#FF2B2F3C</color>
+    <color name="map_concourse">#FF12141B</color>
+    <color name="map_field">#FF0F1118</color>
+    <color name="map_field_stroke">#FF262A37</color>
+    <color name="map_closed">#FF1D202A</color>
+    <color name="map_closed_label">#FF5D6375</color>
+    <color name="map_stage_start">#FF7C4DFF</color>
+    <color name="map_stage_end">#FFFF4FA3</color>
+    <color name="map_led">#FF3CC4F2</color>
+    <color name="map_gate">#FF22C55E</color>
+
+    <color name="launcher_background">#FF0B0C12</color>
+</resources>

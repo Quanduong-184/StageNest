@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Concert Seat Map</string>
+    <string name="event_meta">%1$s · %2$s</string>
+
+    <!-- Filter / search -->
+    <string name="cd_search">Tìm khu vực hoặc mã vị trí</string>
+    <string name="search_hint">Tìm khu, hàng hoặc mã: SVIP, VIPB-C, FZA-B-7</string>
+    <string name="filter_all">Tất cả</string>
+    <string name="category_standing">Standing</string>
+    <string name="category_vip">VIP</string>
+    <string name="category_standard">Standard</string>
+    <string name="filter_only_available">Còn trống</string>
+    <string name="filter_part_category">khu %1$s</string>
+    <string name="filter_part_available">còn trống</string>
+    <string name="filter_part_query">“%1$s”</string>
+    <string name="filter_status">Đang lọc %1$s · %2$d vị trí</string>
+    <string name="filter_status_empty">Đang lọc %1$s · không có vị trí phù hợp</string>
+    <string name="clear_filter">Xóa lọc</string>
+    <string name="empty_result_title">Không tìm thấy vị trí phù hợp</string>
+    <string name="empty_result_body">Thử tên khu (SVIP, GA 1, CAT 2), hàng (VIPB-C) hoặc mã vị trí như SVIPB-C-12.</string>
+
+    <!-- Legend -->
+    <string name="legend_title">Chú thích sơ đồ</string>
+    <string name="legend_states">Trạng thái</string>
+    <string name="legend_tiers">Hạng vé</string>
+    <string name="legend_structure">Khu vực khác</string>
+    <string name="legend_selected">Đang chọn</string>
+    <string name="legend_booked">Đã bán</string>
+    <string name="legend_locked">Bị khóa</string>
+    <string name="legend_focused">Đang xem</string>
+    <string name="legend_dimmed">Ngoài bộ lọc</string>
+    <string name="legend_standing_tile">Vị trí đứng</string>
+    <string name="legend_seat_dot">Ghế ngồi</string>
+    <string name="legend_stage">Sân khấu</string>
+    <string name="legend_gate">Cổng vào</string>
+    <string name="legend_concourse">Hành lang</string>
+    <string name="legend_closed">Không mở bán</string>
+    <string name="legend_tier_price">%1$s · %2$s</string>
+    <string name="legend_close">Đóng</string>
+
+    <!-- Two-level map -->
+    <string name="overview_available">còn %d</string>
+    <string name="overview_sold_out">HẾT VÉ</string>
+    <string name="overview_hint">Chạm vào một khu để xem sơ đồ chỗ</string>
+    <string name="cd_back_overview">Quay lại toàn sân</string>
+    <string name="section_subtitle">%1$s · %2$s · còn %3$d/%4$d chỗ</string>
+    <string name="legend_sold_out">Khu hết vé</string>
+
+    <!-- Map controls -->
+    <string name="cd_zoom_in">Phóng to</string>
+    <string name="cd_zoom_out">Thu nhỏ</string>
+    <string name="cd_reset_view">Đặt lại góc nhìn</string>
+    <string name="cd_legend">Xem đầy đủ chú thích</string>
+    <string name="cd_remove">Bỏ chọn %1$s</string>
+    <string name="cd_seat_map">Sơ đồ khu vực sân khấu</string>
+
+    <!-- Checkout sheet -->
+    <string name="sheet_hint">Chọn khu trên sơ đồ để xem chỗ</string>
+    <string name="sheet_section">%1$s · còn %2$d/%3$d chỗ</string>
+    <string name="price_per_ticket">%1$s / vé</string>
+    <string name="sheet_selection">%1$d vé · %2$s</string>
+    <string name="sheet_focused">%1$s · %2$s</string>
+    <string name="price_from">Từ %1$s</string>
+    <string name="checkout">Thanh toán</string>
+    <string name="checkout_count">Thanh toán (%1$d)</string>
+
+    <string name="section_focused">Vị trí đang xem</string>
+    <string name="details_none">Chạm vào một vị trí trên sơ đồ hoặc trong danh sách vé để xem chi tiết.</string>
+    <string name="details_title">%1$s · Hàng %2$s · Ghế %3$d</string>
+    <string name="details_title_standing">%1$s · Hàng %2$s · Vị trí %3$d</string>
+    <string name="details_subtitle">Hạng %1$s · Khu %2$s · %3$s</string>
+    <string name="details_price">Giá vé</string>
+    <string name="details_code">Mã vị trí</string>
+    <string name="details_outside_filter">Vị trí này nằm ngoài bộ lọc hiện tại</string>
+    <string name="action_select">Chọn vị trí</string>
+    <string name="action_deselect">Bỏ chọn</string>
+    <string name="action_locate">Định vị</string>
+
+    <string name="section_selected">Vé đã chọn</string>
+    <string name="selected_count">%1$d/%2$d</string>
+    <string name="clear_all">Bỏ chọn tất cả</string>
+    <string name="selected_empty">Chưa có vé nào. Mỗi đơn được chọn tối đa %1$d vị trí.</string>
+    <string name="outside_filter">Ngoài bộ lọc</string>
+    <string name="item_subtitle">%1$s · %2$s</string>
+
+    <string name="section_summary">Tóm tắt đơn hàng</string>
+    <string name="summary_line">%1$s × %2$d</string>
+    <string name="summary_total">Tổng cộng</string>
+    <string name="summary_note">Giá đã gồm VAT. Đây là thanh toán mô phỏng.</string>
+
+    <!-- Labels -->
+    <string name="status_available">Còn trống</string>
+    <string name="status_selected">Đang chọn</string>
+    <string name="status_booked">Đã bán</string>
+    <string name="status_locked">Bị khóa</string>
+    <string name="kind_seat">Ghế ngồi</string>
+    <string name="kind_standing">Vị trí đứng</string>
+
+    <!-- Messages -->
+    <string name="msg_seat_booked">%1$s đã được bán</string>
+    <string name="msg_seat_locked">%1$s đang bị khóa (kỹ thuật/an ninh)</string>
+    <string name="msg_seat_filtered">%1$s không khớp bộ lọc hiện tại</string>
+    <string name="msg_limit">Mỗi đơn được chọn tối đa %1$d vị trí</string>
+    <string name="msg_removed">Đã bỏ chọn %1$s</string>
+    <string name="msg_selection_cleared">Đã bỏ chọn tất cả vị trí</string>
+    <string name="msg_booked">Đặt thành công %1$d vé · %2$s (mô phỏng)</string>
+</resources>
