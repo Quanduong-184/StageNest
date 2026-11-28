@@ -2,8 +2,9 @@
 
 Bài thi giữa kỳ học phần **Phát triển phần mềm cho thiết bị di động**, chủ đề *Interactive Spatial Map*, **đề tài 1: Sơ đồ chỗ ngồi Concert/Sân vận động**.
 
-> **Video minh họa:** [Xem video demo](demo/video_demo.mp4)
+> **Video minh họa:** [Xem/tải video 2 phút 24 giây](https://github.com/Quanduong-184/StageNest/raw/refs/heads/main/demo/video_demo.mp4) · [Các mốc nội dung](demo/README.md)
 > **Repository:** [Quanduong-184/StageNest](https://github.com/Quanduong-184/StageNest)
+> **Kiểm tra trước khi nộp:** [Kết quả build, kiểm thử và kiểm tra trên Samsung](docs/kiem-tra-nop-bai.md)
 
 ---
 
@@ -16,7 +17,7 @@ Bài thi giữa kỳ học phần **Phát triển phần mềm cho thiết bị 
 | **1. Toàn sân** | Sân vận động hình bầu dục 2 tầng: sân khấu (LED, runway, B-stage), sân đứng, khán đài, hành lang, cổng. **13 khu bán vé** tô màu theo hạng, mỗi khu ghi tên và "còn N", có huy hiệu số vé đang chọn; khu hết vé chuyển sang màu xám. | Chạm vào khu để mở sơ đồ chỗ của khu đó |
 | **2. Sơ đồ khu** | Chỉ vẽ các vị trí của **một khu**, từ **168 đến 234 vị trí**: ghế ngồi xếp theo hàng cong ôm về phía sân khấu, có lối đi giữa; vị trí đứng xếp thành lưới đánh số; nhãn hàng A, B, C… ở hai bên; pill "SÂN KHẤU" chỉ hướng. | Chạm để chọn hoặc bỏ chọn vị trí, xem thông tin |
 
-**Tuân thủ yêu cầu "50–250 đối tượng trên một Canvas":** cả sân có ≈ 2.550 vị trí mô phỏng, nhưng ở cấp ghế, Canvas chỉ vẽ ghế của khu đang mở, luôn từ 168 đến 234 đối tượng (mỗi khu có unit test kiểm tra nằm trong 150–250). Cấp toàn sân là cấp điều hướng: mỗi khu là một hình có thể chạm.
+**Quy mô Canvas:** phần yêu cầu chức năng của đề ghi 50–250 đối tượng, còn bảng chấm điểm ghi 150–250. Ứng dụng dùng mốc 150–250 cho cấp ghế: mỗi khu có 168–234 vị trí, được kiểm tra bởi `everySeatPlanHas150To250Positions`. Tổng số vị trí toàn sân không phải số đối tượng cùng được vẽ: cấp ghế chỉ vẽ khu đang mở; cấp toàn sân gồm 13 khu để điều hướng. Khi kiểm tra bài, mở **SVIP B** để xem Canvas có **185 ghế**, hoặc **FANZONE A** để xem **192 vị trí đứng**.
 
 **Phân khu theo đề (Standing / VIP / Standard) và 7 hạng giá:**
 
@@ -228,9 +229,11 @@ Khi phóng to, quy tắc này trở thành "mép nội dung không vào trong qu
 | `ViewportTest` | round-trip tọa độ, fit căn đỉnh, inset trên/căn giữa, zoom giữ tâm ngón tay, giới hạn zoom và pan |
 | `SeatHitTesterTest` | tâm mọi vị trí của 13 khu, hình tròn ≠ hộp, dung sai sát mép, khe giữa ô, lối đi, **hit-test sau pan + zoom** ở cả 2 cấp |
 
-Đã chạy thử trên emulator (API 37, 1080×2400) các luồng: toàn sân → mở khu (ghế ngồi và khu đứng), chọn/bỏ chọn, chạm ghế đã bán, Back về toàn sân (huy hiệu số vé), mở rộng Sheet, định vị từ danh sách, xoay dọc ↔ ngang.
+Kiểm tra ngày **28/11/2026** trên **Samsung Galaxy A30 (SM-A305F), Android 11**, màn hình 1080 × 2340: mở khu, pan/pinch hai điểm chạm, chọn/bỏ chọn, chặn ghế đã bán/bị khóa, lọc/tìm kiếm và xóa lọc, Bottom Sheet, xoay dọc ↔ ngang. Xem [kết quả và phạm vi kiểm tra](docs/kiem-tra-nop-bai.md).
 
-## 10. Kịch bản video minh họa (gợi ý, 2–4 phút)
+## 10. Video minh họa
+
+Video đã có thời lượng **2 phút 24 giây**. Xem [bảng mốc thời gian và đối chiếu yêu cầu](demo/README.md) để tìm nhanh các phân đoạn. Trình tự trình bày:
 
 1. Giới thiệu toàn sân: sân khấu, các khu theo hạng và giá (dải chú thích, nút ⓘ).
 2. **Pan/pinch-zoom** ở toàn sân, chạm khu **SVIP B** → sơ đồ chỗ của khu.
@@ -245,7 +248,10 @@ Khi phóng to, quy tắc này trở thành "mép nội dung không vào trong qu
 
 ## 11. Nhật ký sử dụng AI Agent
 
-**AI Agent sử dụng:** Claude Code (mô hình Claude Opus 5.5 của Anthropic), chạy trong VS Code.
+**AI Agent sử dụng:**
+
+- **Claude Code (Anthropic):** hỗ trợ phát triển ứng dụng theo nhật ký ban đầu ở mục 11.1.
+- **Codex (OpenAI), ngày 28/11/2026:** hỗ trợ tổ chức và đưa mã nguồn lên GitHub, đối chiếu yêu cầu đề, chạy kiểm thử, kiểm tra app trên Samsung, sửa lỗi hiển thị ngang và hoàn thiện tài liệu nộp bài.
 
 ### 11.1. Nhiệm vụ giao cho Agent (theo trình tự)
 
@@ -258,6 +264,9 @@ Khi phóng to, quy tắc này trở thành "mép nội dung không vào trong qu
 | 5 | Theo yêu cầu, chuyển sang **bản đồ 2 cấp** (bấm khu mới hiện ghế) để mô phỏng nhiều ghế hơn mà vẫn giữ 150–250 đối tượng mỗi Canvas | `Section`, `SectionRenderer`, `SeatMapView`, engine, ViewModel |
 | 6 | Viết unit test, chạy build/test/lint, chạy trên emulator và đối chiếu ảnh chụp màn hình | `app/src/test/...` |
 | 7 | Viết README | `README.md` |
+| 8 | Tổ chức repo StageNest, đưa project và video lên GitHub, giữ lại lịch sử gốc | cấu hình Git/GitHub, đường dẫn trong `README.md` |
+| 9 | Đọc lại đề, kiểm tra build/test/lint, rà nội dung video và thử các luồng trên Samsung Galaxy A30 | kết quả kiểm tra tại `docs/kiem-tra-nop-bai.md`, hướng dẫn xem video tại `demo/README.md` |
+| 10 | Sửa cụm nút bản đồ bị cắt khi xoay ngang; đồng bộ việc đóng ô tìm kiếm khi xóa lọc | `activity_main.xml`, tài nguyên `values`/`values-land`, `MainActivity.clearFilters()` |
 
 ### 11.2. Lỗi và hạn chế của kết quả do Agent sinh ra, cách đã xử lý
 
@@ -269,17 +278,22 @@ Khi phóng to, quy tắc này trở thành "mép nội dung không vào trong qu
 6. **Cổng vào đè lên ghế CAT 2:** dời cổng chính vào khe lối lên giữa hai khu.
 7. **Cấp phát trong `onDraw`:** `paint.fontMetrics` tạo object mới mỗi lần gọi; đã cache offset theo paint.
 8. **Lỗi biên dịch:** dùng tham số constructor `context` trong hàm thành viên.
-9. **Hạn chế còn lại:**
+9. **Nút Reset View bị cắt trên Samsung ở chế độ ngang khi đang lọc:** kiểm tra trên máy thật cho thấy cụm nút dọc không đủ chiều cao. Đổi cụm nút sang hàng ngang bằng tài nguyên `values-land`; chế độ dọc vẫn dùng cột nút.
+10. **Ô tìm kiếm còn mở sau khi xóa lọc:** `clearFilters()` từng phát state trước khi cập nhật `searchOpen`. Đặt `searchOpen = false` trước khi phát state để lần render xóa lọc cũng đóng ô tìm kiếm.
+11. **Hạn chế còn lại:**
    - Ở chế độ ngang, sơ đồ toàn sân khá nhỏ vì chiều cao màn hình hạn chế (vẫn zoom được).
    - Chưa hỗ trợ TalkBack cho từng vị trí (cần `ExploreByTouchHelper`).
    - Đặt vé chỉ tồn tại trong phiên, không có cơ sở dữ liệu (đúng phạm vi đề).
 
-### 11.3. Sinh viên kiểm tra và điều chỉnh
+### 11.3. Kiểm chứng và điều chỉnh mã nguồn
 
-> _Phần này sinh viên tự ghi: đã đọc hiểu những phần nào, đã thử lại những kịch bản nào trên máy thật/emulator, đã chỉnh sửa gì so với mã do Agent sinh ra và vì sao._
+Các kết quả dưới đây được Codex thực hiện và đối chiếu với mã nguồn trong phiên hỗ trợ ngày 28/11/2026. Đây là bằng chứng kiểm tra kỹ thuật; sinh viên cần tự đọc và giải thích mã nguồn khi nộp hoặc bảo vệ bài.
 
-- [ ] Đã đọc và giải thích được `Viewport` (công thức tọa độ, zoom quanh tiêu điểm, giới hạn pan, inset).
-- [ ] Đã đọc và giải thích được `SeatHitTester`, `Geometry.polygonContains` và luồng `SeatMapView.handleTap`.
-- [ ] Đã đọc luồng `MainActivity → ConcertViewModel → SeatBookingEngine → render` và cơ chế 2 cấp.
-- [ ] Đã tự chạy `./gradlew testDebugUnitTest` và thử pinch-zoom trên thiết bị thật.
-- Ghi chú điều chỉnh của sinh viên: …
+| Phần mã | Cách kiểm chứng | Kết quả và điều chỉnh |
+|---|---|---|
+| `Viewport` | Unit test phép đổi tọa độ hai chiều, tâm zoom, giới hạn pan/zoom và inset; thử pan/pinch trên Samsung | Dùng cùng phép biến đổi cho vẽ và nhận chạm; kiểm tra cụ thể trong `ViewportTest` |
+| `SeatHitTester`, `Geometry`, `SeatMapView.handleTap` | Test hình tròn/ô vuông, dung sai biên, lối đi và hit-testing sau pan/zoom; thử chọn/bỏ chọn sau pinch trên máy thật | Đổi Screen về World trước khi hit-test; ghế đã bán/bị khóa không được thêm vào lựa chọn |
+| `ConcertViewModel` và `SeatBookingEngine` | Test chọn/bỏ chọn, giới hạn 6 vé, lọc, tổng tiền; đối chiếu Canvas với Bottom Sheet | Một `SeatMapState` là nguồn trạng thái chung; thao tác trên Sheet đi qua cùng engine như Canvas |
+| Cấu hình dọc/ngang | Thử trên Samsung Galaxy A30, Android 11 | Phát hiện và sửa cụm nút bản đồ bị cắt ở chế độ ngang; kiểm tra giữ lựa chọn, khu đang mở và bộ lọc khi xoay |
+| `MainActivity.clearFilters()` | Tìm chuỗi không có kết quả rồi xóa điều kiện lọc | Đưa việc cập nhật `searchOpen` lên trước khi phát state để tránh render với trạng thái hiển thị cũ |
+| Khả năng chạy và tài liệu | Chạy Gradle, kiểm tra video và đường dẫn nộp bài | Kết quả, phạm vi kiểm tra và các bước nộp ở [biên bản kiểm tra](docs/kiem-tra-nop-bai.md) |
