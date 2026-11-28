@@ -104,8 +104,6 @@ class SeatMapView @JvmOverloads constructor(
             if (width > 0 && height > 0) onViewportChanged(width, height)
         }
 
-    // ============================================================== public API
-
     fun setVenue(newVenue: Venue) {
         if (newVenue === venue) return
         venue = newVenue
@@ -157,8 +155,6 @@ class SeatMapView @JvmOverloads constructor(
         startPulse()
     }
 
-    // ============================================================== level switching
-
     private fun switchLevel(code: String?) {
         val v = venue ?: return
         section = code?.let { v.sectionByCode(it) }
@@ -201,8 +197,6 @@ class SeatMapView @JvmOverloads constructor(
             post { focusOnSeat(seatId) }
         }
     }
-
-    // ============================================================== layout & state
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
@@ -257,8 +251,6 @@ class SeatMapView @JvmOverloads constructor(
         if (key == contentKey && width > 0 && height > 0) onViewportChanged(width, height)
     }
 
-    // ============================================================== drawing
-
     override fun onDraw(canvas: Canvas) {
         canvas.drawColor(backgroundColor)
         val snap = snapshot ?: return
@@ -288,8 +280,6 @@ class SeatMapView @JvmOverloads constructor(
         }
         canvas.restore()
     }
-
-    // ============================================================== gestures
 
     private val scaleDetector = ScaleGestureDetector(
         context,
@@ -401,8 +391,6 @@ class SeatMapView @JvmOverloads constructor(
             postInvalidateOnAnimation()
         }
     }
-
-    // ============================================================== animations
 
     private fun animateZoom(factor: Float) {
         animateCamera(viewport.centerWorldX(), viewport.centerWorldY(), viewport.scale * factor)

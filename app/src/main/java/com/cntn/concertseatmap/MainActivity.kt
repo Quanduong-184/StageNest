@@ -59,7 +59,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var sheetBehavior: BottomSheetBehavior<View>
     private val viewModel: ConcertViewModel by viewModels()
 
-    /** Pure view state (not business state): is the search field open? */
     private var searchOpen = false
 
     private val selectedAdapter = SelectedSeatAdapter(
@@ -104,8 +103,6 @@ class MainActivity : AppCompatActivity() {
         outState.putBoolean(KEY_SEARCH_OPEN, searchOpen)
     }
 
-    // ============================================================== setup
-
     private fun applyWindowInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
@@ -143,10 +140,8 @@ class MainActivity : AppCompatActivity() {
         }
         zoomInButton.setOnClickListener { seatMapView.zoomIn() }
         zoomOutButton.setOnClickListener { seatMapView.zoomOut() }
-        // Reset View only moves the camera; filters and selection are kept on purpose.
         resetViewButton.setOnClickListener { seatMapView.resetView() }
         sectionBackButton.setOnClickListener { viewModel.closeSection() }
-        // System back closes the open section before leaving the app.
         onBackPressedDispatcher.addCallback(this@MainActivity, closeSectionOnBack)
     }
 
@@ -174,8 +169,6 @@ class MainActivity : AppCompatActivity() {
         hideKeyboard(binding.searchInput)
         viewModel.clearFilters()
     }
-
-    // ---- Legend: compact strip (always visible) + full dialog --------------------------------
 
     private data class LegendEntry(val label: String, val bind: (LegendSwatchView) -> Unit)
 
@@ -241,11 +234,8 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    // ---- Bottom sheet -----------------------------------------------------------------------
-
     private fun setupBottomSheet() = with(binding) {
         sheetBehavior = BottomSheetBehavior.from(bottomSheet)
-        // The expanded sheet must never cover the whole map.
         val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         if (landscape) {
             // Short screen: narrow, centred sheet so both sides of the map stay visible.
@@ -296,8 +286,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // ============================================================== render
-
     private fun render(state: ConcertUiState) {
         binding.seatMapView.render(state.render)
         renderLevel(state)
@@ -307,7 +295,6 @@ class MainActivity : AppCompatActivity() {
         renderSelection(state)
     }
 
-    /** Overview hint vs. section header ("← SVIP B · còn 102/185 chỗ"). */
     private fun renderLevel(state: ConcertUiState) = with(binding) {
         val open = state.openSection
         closeSectionOnBack.isEnabled = open != null
@@ -439,8 +426,6 @@ class MainActivity : AppCompatActivity() {
         }
         summaryTotal.text = Labels.money(state.totalPrice)
     }
-
-    // ============================================================== actions
 
     /** Bottom sheet -> canvas: focus the position, collapse the sheet and fly the camera to it. */
     private fun locateSeat(seat: Seat) {

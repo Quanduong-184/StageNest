@@ -4,20 +4,20 @@ Bài thi giữa kỳ học phần **Phát triển phần mềm cho thiết bị 
 
 > **Video minh họa:** [Xem/tải video 2 phút 24 giây](https://github.com/Quanduong-184/StageNest/raw/refs/heads/main/demo/video_demo.mp4) · [Các mốc nội dung](demo/README.md)
 > **Repository:** [Quanduong-184/StageNest](https://github.com/Quanduong-184/StageNest)
-> **Kiểm tra trước khi nộp:** [Kết quả build, kiểm thử và kiểm tra trên Samsung](docs/kiem-tra-nop-bai.md)
+> **Kiểm thử:** [Kết quả build, unit test và kiểm tra trên Samsung](docs/kiem-tra-nop-bai.md)
 
 ---
 
 ## 1. Mô tả đề tài
 
-Ứng dụng Android bán vé (mô phỏng) cho đêm nhạc **"Đêm nhạc Ánh Sao 2026"** tại **Sân vận động CNTN**. Toàn bộ sơ đồ được **tự vẽ trên một Canvas duy nhất** (`SeatMapView`). Canvas có 2 cấp hiển thị, giống các app bán vé concert thực tế:
+Ứng dụng Android mô phỏng chọn vé cho đêm nhạc **"Đêm nhạc Ánh Sao 2026"** tại **Sân vận động CNTN**. Toàn bộ sơ đồ được **vẽ trên một Canvas duy nhất** (`SeatMapView`) với 2 cấp hiển thị:
 
 | Cấp | Nội dung trên Canvas | Thao tác |
 |---|---|---|
 | **1. Toàn sân** | Sân vận động hình bầu dục 2 tầng: sân khấu (LED, runway, B-stage), sân đứng, khán đài, hành lang, cổng. **13 khu bán vé** tô màu theo hạng, mỗi khu ghi tên và "còn N", có huy hiệu số vé đang chọn; khu hết vé chuyển sang màu xám. | Chạm vào khu để mở sơ đồ chỗ của khu đó |
-| **2. Sơ đồ khu** | Chỉ vẽ các vị trí của **một khu**, từ **168 đến 234 vị trí**: ghế ngồi xếp theo hàng cong ôm về phía sân khấu, có lối đi giữa; vị trí đứng xếp thành lưới đánh số; nhãn hàng A, B, C… ở hai bên; pill "SÂN KHẤU" chỉ hướng. | Chạm để chọn hoặc bỏ chọn vị trí, xem thông tin |
+| **2. Sơ đồ khu** | Vẽ **168–234 vị trí** của khu đang mở: ghế ngồi xếp theo hàng cong hướng về sân khấu, có lối đi giữa; vị trí đứng xếp thành lưới đánh số; nhãn hàng ở hai bên và nhãn "SÂN KHẤU" chỉ hướng. | Chạm để chọn hoặc bỏ chọn vị trí, xem thông tin |
 
-**Quy mô Canvas:** phần yêu cầu chức năng của đề ghi 50–250 đối tượng, còn bảng chấm điểm ghi 150–250. Ứng dụng dùng mốc 150–250 cho cấp ghế: mỗi khu có 168–234 vị trí, được kiểm tra bởi `everySeatPlanHas150To250Positions`. Tổng số vị trí toàn sân không phải số đối tượng cùng được vẽ: cấp ghế chỉ vẽ khu đang mở; cấp toàn sân gồm 13 khu để điều hướng. Khi kiểm tra bài, mở **SVIP B** để xem Canvas có **185 ghế**, hoặc **FANZONE A** để xem **192 vị trí đứng**.
+**Quy mô Canvas:** toàn sân có **2.551 vị trí** thuộc **13 khu**. Canvas tổng quan hiển thị các khu để điều hướng; Canvas cấp khu vẽ **168–234 vị trí** của khu đang mở. **SVIP B** có **185 ghế**, **FANZONE A** có **192 vị trí đứng**. Unit test `everySeatPlanHas150To250Positions` kiểm tra giới hạn 150–250 vị trí cho cả 13 khu.
 
 **Phân khu theo đề (Standing / VIP / Standard) và 7 hạng giá:**
 
@@ -53,7 +53,7 @@ Bài thi giữa kỳ học phần **Phát triển phần mềm cho thiết bị 
 - **Bottom Sheet thanh toán**:
   - Thu gọn: dòng ngữ cảnh (vị trí đang xem / khu đang mở / các vé đã chọn), tạm tính hoặc giá/vé, nút **Thanh toán (n)**.
   - Mở rộng: thẻ chi tiết vị trí (trạng thái, giá, mã; nút Chọn/Bỏ chọn, Định vị), danh sách vé có nút ✕ và **tóm tắt đơn hàng theo hạng vé**.
-  - Không bao giờ che hết bản đồ: dọc tối đa 62% và chừa ≥ 35% bản đồ; ngang rộng tối đa 560dp, căn giữa.
+  - Chiều cao mở rộng tối đa 62% màn hình; ở chế độ dọc chừa ≥ 35% vùng bản đồ, ở chế độ ngang rộng tối đa 560dp và căn giữa.
 - **Định vị xuyên cấp:** bấm một vé trong danh sách thì app mở đúng khu, thu gọn Sheet và bay camera tới vị trí đó.
 - **Nút Back hệ thống / nút "←"** đóng khu và quay về toàn sân.
 - **Xoay màn hình:** giữ nguyên khu đang mở, vé đã chọn, vị trí đang xem, bộ lọc, ô tìm kiếm và vị trí/mức zoom của camera (lưu theo từng cấp). Ở chế độ ngang, tiêu đề và bộ lọc gộp thành một hàng.
@@ -62,13 +62,13 @@ Bài thi giữa kỳ học phần **Phát triển phần mềm cho thiết bị 
 
 **Yêu cầu:** Android Studio có AGP 9.x, JDK 25 cho Gradle daemon (theo `gradle/gradle-daemon-jvm.properties`; mã ứng dụng nhắm Java 17), Android SDK 36; thiết bị hoặc emulator Android 8.0 (API 26) trở lên.
 
-```bash
-# Mở thư mục dự án bằng Android Studio → Sync Gradle → Run 'app'
-# hoặc dòng lệnh:
-./gradlew assembleDebug          # Windows: gradlew.bat assembleDebug
-./gradlew installDebug           # cài lên thiết bị/emulator đang kết nối
-./gradlew testDebugUnitTest      # chạy 41 unit test
-```
+Mở thư mục dự án bằng Android Studio, đồng bộ Gradle và chạy cấu hình `app`.
+
+| Tác vụ | Windows | macOS/Linux |
+|---|---|---|
+| Build APK debug | `gradlew.bat assembleDebug` | `./gradlew assembleDebug` |
+| Cài trên thiết bị đang kết nối | `gradlew.bat installDebug` | `./gradlew installDebug` |
+| Chạy 41 unit test | `gradlew.bat testDebugUnitTest` | `./gradlew testDebugUnitTest` |
 
 Trên emulator có thể pinch-zoom bằng cách giữ **Ctrl** và kéo chuột.
 
@@ -154,7 +154,7 @@ sx = wx · s + tx                       wx = (sx − tx) / s
 sy = wy · s + ty                       wy = (sy − ty) / s
 ```
 
-Canvas được vẽ bằng **đúng phép biến đổi đó** (`canvas.translate(tx, ty); canvas.scale(s, s)`), nên hình vẽ và hit-testing không bao giờ lệch nhau.
+Canvas dùng `canvas.translate(tx, ty); canvas.scale(s, s)`. Hit-testing dùng phép biến đổi ngược của cùng camera.
 
 **Zoom quanh tâm hai ngón** `(fx, fy)`, giữ nguyên điểm world nằm dưới ngón tay:
 
@@ -191,7 +191,7 @@ Khi phóng to, quy tắc này trở thành "mép nội dung không vào trong qu
    - Điểm nằm trong hình → trúng ngay. Nếu không, chọn vị trí **gần nhất** có khoảng cách ≤ `tol = min(10dp / s, 10)` (chạm sát mép hoặc khe giữa ghế). Lối đi và pill sân khấu không trúng vị trí nào.
 4. Tap nhận ở `onSingleTapUp` (không chờ double-tap) và bị bỏ qua nếu cử chỉ có pinch.
 
-Đã kiểm chứng bằng unit test, gồm `hitTestIsCorrectAfterPanAndZoom` (cấp khu) và `overviewTapAfterPanAndZoomFindsSection` (cấp toàn sân), và trên emulator.
+Unit test `hitTestIsCorrectAfterPanAndZoom` kiểm tra cấp khu; `overviewTapAfterPanAndZoomFindsSection` kiểm tra cấp toàn sân. Thao tác chọn/bỏ chọn sau pinch được kiểm tra trên Samsung Galaxy A30.
 
 ## 7. Quản lý trạng thái
 
@@ -204,15 +204,15 @@ Khi phóng to, quy tắc này trở thành "mép nội dung không vào trong qu
 
 ## 8. Tối ưu hiệu năng
 
-- **Một Custom View duy nhất**; ở cấp ghế chỉ vẽ ≤ 250 vị trí của khu đang mở, không vẽ cả 2.550.
-- **Không cấp phát trong `onDraw()`:**
+- **Một Custom View duy nhất**; ở cấp ghế chỉ vẽ ≤ 250 vị trí của khu đang mở.
+- **Tái sử dụng tài nguyên đồ họa:**
   - Mọi `Paint`, `Path`, `Shader`, `RectF` và đường chữ cong được dựng một lần (`setVenue`/`setSection`).
   - Chuỗi "còn N" được dựng khi state đổi (`setSnapshot`), không dựng lúc vẽ.
   - Offset baseline của chữ được cache theo paint.
   - Tọa độ vị trí được chép sang mảng phẳng `FloatArray`.
 - **Culling:** bỏ qua vị trí nằm ngoài vùng world đang hiển thị.
 - **Level of detail:** dưới 9dp chỉ vẽ màu, từ 9dp thêm biểu tượng ✕/ổ khóa, từ 18dp thêm số ghế.
-- **Chỉ vẽ lại khi cần:** `render()` chỉ `invalidate()` khi snapshot là đối tượng mới. Dữ liệu `Venue` sinh một lần cho mỗi process.
+- **Cập nhật theo snapshot:** `render()` gọi `invalidate()` khi nhận snapshot mới. Dữ liệu `Venue` sinh một lần cho mỗi process.
 - Hit-testing dùng lưới bucket, mỗi khu một bộ, cache lại. Danh sách dùng `ListAdapter` + `DiffUtil`.
 - Animation camera dùng `ValueAnimator` (điểm đích được kẹp biên trước nên không giật ở cuối); fling dùng `OverScroller`.
 
@@ -233,16 +233,7 @@ Kiểm tra ngày **28/11/2026** trên **Samsung Galaxy A30 (SM-A305F), Android 1
 
 ## 10. Video minh họa
 
-Video đã có thời lượng **2 phút 24 giây**. Xem [bảng mốc thời gian và đối chiếu yêu cầu](demo/README.md) để tìm nhanh các phân đoạn. Trình tự trình bày:
-
-1. Giới thiệu toàn sân: sân khấu, các khu theo hạng và giá (dải chú thích, nút ⓘ).
-2. **Pan/pinch-zoom** ở toàn sân, chạm khu **SVIP B** → sơ đồ chỗ của khu.
-3. Zoom vào một góc, **chọn/bỏ chọn** vài ghế, chạm ghế đã bán hoặc bị khóa.
-4. Nút **←** (hoặc Back) về toàn sân: thấy huy hiệu số vé trên khu; mở thêm **FANZONE B** và chọn vị trí đứng.
-5. **Bộ lọc** VIP + "Còn trống"; tìm `GA`, `SVIPB-C`, `ZZ` (không có kết quả) → **Xóa lọc**.
-6. Kéo **Bottom Sheet** lên: chi tiết, danh sách, tóm tắt theo hạng; bấm ✕ một vé; bấm một vé để **định vị** (tự mở khu).
-7. **Reset View**, rồi **xoay màn hình** → mọi trạng thái giữ nguyên.
-8. **Thanh toán** → vé chuyển sang "Đã bán".
+Video dài **2 phút 24 giây**, thể hiện pan/pinch-zoom, Reset View, chú thích, lọc/tìm kiếm, chọn/bỏ chọn ghế SVIP B và vị trí đứng FANZONE A, Bottom Sheet, định vị và giữ trạng thái khi xoay màn hình. [Bảng mốc thời gian](demo/README.md) liệt kê từng phân đoạn.
 
 ---
 
@@ -259,10 +250,10 @@ Video đã có thời lượng **2 phút 24 giây**. Xem [bảng mốc thời gi
 |---|---|---|
 | 1 | Đọc đề (PDF), phân tích yêu cầu và thang điểm, đề xuất kiến trúc Data / State / Render | cấu trúc thư mục, mục 3 |
 | 2 | Khởi tạo project Gradle (AGP 9, Kotlin, View + Material 3); bản đầu làm đề tài 2 (rạp phim) | cấu hình Gradle, Viewport, SeatHitTester, ViewModel |
-| 3 | Theo yêu cầu, **chuyển sang đề tài 1 (Concert)** và làm lại giao diện chuyên nghiệp hơn: hệ màu, font Be Vietnam Pro, kích thước chuẩn app bán vé | `res/values/*`, layout, `MainActivity` |
-| 4 | Thiết kế sơ đồ sân vận động theo phong cách sơ đồ concert thực tế (ảnh tham khảo do sinh viên cung cấp; không sao chép tên/logo sự kiện) | `StadiumTrack`, `MockVenueFactory`, `OverviewRenderer` |
-| 5 | Theo yêu cầu, chuyển sang **bản đồ 2 cấp** (bấm khu mới hiện ghế) để mô phỏng nhiều ghế hơn mà vẫn giữ 150–250 đối tượng mỗi Canvas | `Section`, `SectionRenderer`, `SeatMapView`, engine, ViewModel |
-| 6 | Viết unit test, chạy build/test/lint, chạy trên emulator và đối chiếu ảnh chụp màn hình | `app/src/test/...` |
+| 3 | Chuyển sang đề tài Concert; xây dựng hệ màu, font Be Vietnam Pro và giao diện chọn vé | `res/values/*`, layout, `MainActivity` |
+| 4 | Thiết kế sơ đồ sân vận động từ ảnh tham khảo | `StadiumTrack`, `MockVenueFactory`, `OverviewRenderer` |
+| 5 | Xây dựng bản đồ 2 cấp với 150–250 vị trí trên Canvas cấp khu | `Section`, `SectionRenderer`, `SeatMapView`, engine, ViewModel |
+| 6 | Viết unit test, chạy build/test/lint và đối chiếu ảnh chụp màn hình | `app/src/test/java/com/cntn/concertseatmap` |
 | 7 | Viết README | `README.md` |
 | 8 | Tổ chức repo StageNest, đưa project và video lên GitHub, giữ lại lịch sử gốc | cấu hình Git/GitHub, đường dẫn trong `README.md` |
 | 9 | Đọc lại đề, kiểm tra build/test/lint, rà nội dung video và thử các luồng trên Samsung Galaxy A30 | kết quả kiểm tra tại `docs/kiem-tra-nop-bai.md`, hướng dẫn xem video tại `demo/README.md` |
@@ -278,16 +269,16 @@ Video đã có thời lượng **2 phút 24 giây**. Xem [bảng mốc thời gi
 6. **Cổng vào đè lên ghế CAT 2:** dời cổng chính vào khe lối lên giữa hai khu.
 7. **Cấp phát trong `onDraw`:** `paint.fontMetrics` tạo object mới mỗi lần gọi; đã cache offset theo paint.
 8. **Lỗi biên dịch:** dùng tham số constructor `context` trong hàm thành viên.
-9. **Nút Reset View bị cắt trên Samsung ở chế độ ngang khi đang lọc:** kiểm tra trên máy thật cho thấy cụm nút dọc không đủ chiều cao. Đổi cụm nút sang hàng ngang bằng tài nguyên `values-land`; chế độ dọc vẫn dùng cột nút.
-10. **Ô tìm kiếm còn mở sau khi xóa lọc:** `clearFilters()` từng phát state trước khi cập nhật `searchOpen`. Đặt `searchOpen = false` trước khi phát state để lần render xóa lọc cũng đóng ô tìm kiếm.
+9. **Nút Reset View bị cắt trên Samsung ở chế độ ngang khi đang lọc:** cụm nút dọc không đủ chiều cao. Tài nguyên `values-land` bố trí các nút theo hàng ngang; chế độ dọc dùng cột nút.
+10. **Ô tìm kiếm còn mở sau khi xóa lọc:** `clearFilters()` từng phát state trước khi cập nhật `searchOpen`. Giá trị `searchOpen = false` được chuyển lên trước thao tác phát state, đồng bộ việc đóng ô tìm kiếm với lần render xóa lọc.
 11. **Hạn chế còn lại:**
    - Ở chế độ ngang, sơ đồ toàn sân khá nhỏ vì chiều cao màn hình hạn chế (vẫn zoom được).
-   - Chưa hỗ trợ TalkBack cho từng vị trí (cần `ExploreByTouchHelper`).
-   - Đặt vé chỉ tồn tại trong phiên, không có cơ sở dữ liệu (đúng phạm vi đề).
+   - TalkBack chưa hỗ trợ từng vị trí trên Canvas.
+   - Đặt vé chỉ tồn tại trong phiên, không có cơ sở dữ liệu.
 
 ### 11.3. Kiểm chứng và điều chỉnh mã nguồn
 
-Các kết quả dưới đây được Codex thực hiện và đối chiếu với mã nguồn trong phiên hỗ trợ ngày 28/11/2026. Đây là bằng chứng kiểm tra kỹ thuật; sinh viên cần tự đọc và giải thích mã nguồn khi nộp hoặc bảo vệ bài.
+Kết quả kiểm tra của Codex ngày **28/11/2026**:
 
 | Phần mã | Cách kiểm chứng | Kết quả và điều chỉnh |
 |---|---|---|
@@ -295,5 +286,5 @@ Các kết quả dưới đây được Codex thực hiện và đối chiếu v
 | `SeatHitTester`, `Geometry`, `SeatMapView.handleTap` | Test hình tròn/ô vuông, dung sai biên, lối đi và hit-testing sau pan/zoom; thử chọn/bỏ chọn sau pinch trên máy thật | Đổi Screen về World trước khi hit-test; ghế đã bán/bị khóa không được thêm vào lựa chọn |
 | `ConcertViewModel` và `SeatBookingEngine` | Test chọn/bỏ chọn, giới hạn 6 vé, lọc, tổng tiền; đối chiếu Canvas với Bottom Sheet | Một `SeatMapState` là nguồn trạng thái chung; thao tác trên Sheet đi qua cùng engine như Canvas |
 | Cấu hình dọc/ngang | Thử trên Samsung Galaxy A30, Android 11 | Phát hiện và sửa cụm nút bản đồ bị cắt ở chế độ ngang; kiểm tra giữ lựa chọn, khu đang mở và bộ lọc khi xoay |
-| `MainActivity.clearFilters()` | Tìm chuỗi không có kết quả rồi xóa điều kiện lọc | Đưa việc cập nhật `searchOpen` lên trước khi phát state để tránh render với trạng thái hiển thị cũ |
-| Khả năng chạy và tài liệu | Chạy Gradle, kiểm tra video và đường dẫn nộp bài | Kết quả, phạm vi kiểm tra và các bước nộp ở [biên bản kiểm tra](docs/kiem-tra-nop-bai.md) |
+| `MainActivity.clearFilters()` | Tìm chuỗi không có kết quả rồi xóa điều kiện lọc | `searchOpen` được cập nhật trước khi phát state; ô tìm kiếm đóng cùng lúc bộ lọc được xóa |
+| Khả năng chạy và tài liệu | Chạy Gradle, kiểm tra video và các đường dẫn project | [Kết quả kiểm thử](docs/kiem-tra-nop-bai.md) |

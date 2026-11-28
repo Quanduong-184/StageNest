@@ -41,7 +41,6 @@ import kotlin.random.Random
  */
 object MockVenueFactory {
 
-    // ---- Seat plans (section world units) ----------------------------------------------------
     const val DOT_SIZE = 20f
     const val TILE_SIZE = 20f
     private const val SEAT_PITCH = 26f
@@ -53,7 +52,6 @@ object MockVenueFactory {
     private const val ROW_LABEL_OFFSET = 28f
     private const val PLAN_MARGIN = 28f
 
-    // ---- Overview bowl (radii from the stadium axis) -------------------------------------------
     private const val HALF_STRAIGHT = 90f
     private const val FIELD_RADIUS = 250f
     private const val RING1_INNER = 254f
@@ -104,7 +102,6 @@ object MockVenueFactory {
         val random = Random(seed)
         val track = StadiumTrack(CX, CY, HALF_STRAIGHT)
 
-        // ---- Floor: stage set and pens ----------------------------------------------------------
         val top = TOP_CENTER_Y - FIELD_RADIUS
         val stage = WorldRect(CX - 160f, top + 72f, CX + 160f, top + 116f)
         val ledScreens = listOf(
@@ -188,8 +185,6 @@ object MockVenueFactory {
 
     /** Radius of the second (availability) text line for a band, used by the renderer. */
     fun infoRadius(band: ZoneShape.Band): Float = if (band.innerRadius >= RING2_INNER) RING2_INFO else RING1_INFO
-
-    // ================================================================= section plans
 
     private class RawSeat(val row: Int, val rowLabel: String, val number: Int, val x: Float, val y: Float)
 

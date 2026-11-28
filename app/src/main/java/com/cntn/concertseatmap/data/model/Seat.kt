@@ -3,7 +3,6 @@ package com.cntn.concertseatmap.data.model
 import kotlin.math.hypot
 import kotlin.math.max
 
-/** The three areas required by the brief. */
 enum class Category {
     STANDING,
     VIP,

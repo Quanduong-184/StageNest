@@ -71,7 +71,6 @@ class OverviewRenderer(private val context: Context) {
     private val closedText = text(R.font.be_vietnam_pro_semibold, 9.5f, color(R.color.map_closed_label), 0.16f)
     private val badgeText = text(R.font.be_vietnam_pro_bold, 11f, color(R.color.seat_selected_mark), 0f)
 
-    // ---- geometry built once ------------------------------------------------------------------
     private val wallPath = Path()
     private val concoursePath = Path()
     private val fieldPath = Path()
@@ -102,7 +101,6 @@ class OverviewRenderer(private val context: Context) {
     private var bStage = floatArrayOf(0f, 0f, 0f)
     private var glow = floatArrayOf(0f, 0f, 0f)
 
-    // ---- per-state data (rebuilt in setSnapshot) ------------------------------------------------
     private var infoStrings: Array<String> = emptyArray()
     private var snapshot: OverviewSnapshot? = null
     private var soldOutLabel = ""
@@ -246,8 +244,6 @@ class OverviewRenderer(private val context: Context) {
             drawCentred(canvas, BADGE_NUMBERS[count.coerceAtMost(BADGE_NUMBERS.size - 1)], s.badgeX, s.badgeY, badgeText)
         }
     }
-
-    // ============================================================== helpers
 
     /**
      * Text along a curve, centred on it. drawTextOnPath is used with a LEFT-aligned copy of the

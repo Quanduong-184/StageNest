@@ -60,8 +60,6 @@ class Viewport {
     val availableCenterX: Float get() = viewWidth / 2f
     val availableCenterY: Float get() = insetTop + availableHeight / 2f
 
-    // ---------------------------------------------------------------- coordinate conversion
-
     fun screenToWorldX(screenX: Float): Float = (screenX - translateX) / scale
     fun screenToWorldY(screenY: Float): Float = (screenY - translateY) / scale
     fun worldToScreenX(worldX: Float): Float = worldX * scale + translateX
@@ -70,8 +68,6 @@ class Viewport {
     /** World x/y currently at the center of the available (uncovered) area. */
     fun centerWorldX(): Float = screenToWorldX(availableCenterX)
     fun centerWorldY(): Float = screenToWorldY(availableCenterY)
-
-    // ---------------------------------------------------------------- configuration
 
     fun setContent(bounds: WorldRect) {
         content = bounds
@@ -100,8 +96,6 @@ class Viewport {
         maxScale = fit * MAX_ZOOM_OF_FIT
         if (hasSize) scale = scale.coerceIn(minScale, maxScale)
     }
-
-    // ---------------------------------------------------------------- camera operations
 
     /** Raw setter used to restore a previous camera (no clamping). */
     fun setTransform(newScale: Float, newTranslateX: Float, newTranslateY: Float) {

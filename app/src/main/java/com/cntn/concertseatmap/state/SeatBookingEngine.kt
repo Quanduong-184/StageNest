@@ -16,7 +16,7 @@ data class PriceLine(val tier: Tier, val count: Int, val subtotal: Long)
 data class SectionStats(val total: Int, val available: Int, val selected: Int, val matches: Int)
 
 /**
- * Pure state transitions for the seat map. No Android types, so every rule is unit-tested.
+ * Pure state transitions for the seat map.
  *
  * Rules:
  *  - Only AVAILABLE positions that match the current filter can be newly selected.

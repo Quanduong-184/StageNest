@@ -2,9 +2,7 @@
 
 [Xem hoặc tải video](https://github.com/Quanduong-184/StageNest/raw/refs/heads/main/demo/video_demo.mp4) · [Trở về README](../README.md)
 
-Video dài **143,73 giây** (khoảng 2 phút 24 giây), độ phân giải 1920 × 1080, 30 fps; nằm trong yêu cầu 1–5 phút. Nếu GitHub không phát trực tiếp, tải tệp MP4 để xem. Không cần đăng nhập khi repo ở chế độ Public.
-
-Các mốc dưới đây là khoảng thời gian để tìm nhanh phân đoạn, không phải liên kết tua tự động.
+Video dài **143,73 giây** (khoảng 2 phút 24 giây), độ phân giải **1920 × 1080**, **30 fps**.
 
 | Mốc gần đúng | Nội dung thể hiện |
 |---|---|
@@ -20,7 +18,7 @@ Các mốc dưới đây là khoảng thời gian để tìm nhanh phân đoạn
 
 ## Đối chiếu số đối tượng
 
-Ở cấp toàn sân, 13 khu dùng để điều hướng. Khi mở **SVIP B**, Canvas vẽ **185 ghế**; khi mở **FANZONE A**, Canvas vẽ **192 vị trí đứng**. Mỗi khu có 168–234 vị trí, đáp ứng khoảng 150–250 nêu trong bảng chấm điểm. Không cộng số ghế của tất cả các khu để thay cho số đối tượng được vẽ trên Canvas đang mở.
+Canvas tổng quan hiển thị **13 khu** để điều hướng. Canvas **SVIP B** hiển thị **185 ghế**; **FANZONE A** hiển thị **192 vị trí đứng**. Mỗi khu có **168–234 vị trí**.
 
 ## Phạm vi video
 

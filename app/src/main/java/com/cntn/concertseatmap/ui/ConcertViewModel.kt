@@ -40,8 +40,6 @@ class ConcertViewModel(private val savedState: SavedStateHandle) : ViewModel() {
     private val _messages = Channel<UiMessage>(Channel.BUFFERED)
     val messages: Flow<UiMessage> = _messages.receiveAsFlow()
 
-    // ============================================================== intents: canvas
-
     /** Overview level: tapping a section opens its seat plan. */
     fun onSectionTapped(sectionCode: String) = commit(engine.openSection(state, sectionCode))
 
@@ -57,8 +55,6 @@ class ConcertViewModel(private val savedState: SavedStateHandle) : ViewModel() {
     fun onEmptyAreaTapped() {
         if (state.focusedId != null) commit(engine.focus(state, null))
     }
-
-    // ============================================================== intents: bottom sheet
 
     /** "Locate" from the sheet: open the position's section and focus it. */
     fun focusSeat(seatId: String) {
@@ -91,8 +87,6 @@ class ConcertViewModel(private val savedState: SavedStateHandle) : ViewModel() {
         send(R.string.msg_booked, booked.size, Labels.money(booked.sumOf { it.price }))
     }
 
-    // ============================================================== intents: filter
-
     fun setCategoryFilter(category: Category?) = updateFilter(state.filter.copy(category = category))
 
     fun setOnlyAvailable(onlyAvailable: Boolean) = updateFilter(state.filter.copy(onlyAvailable = onlyAvailable))
@@ -108,8 +102,6 @@ class ConcertViewModel(private val savedState: SavedStateHandle) : ViewModel() {
         if (filter == state.filter) return
         commit(engine.withFilter(state, filter))
     }
-
-    // ============================================================== state plumbing
 
     private fun commit(newState: SeatMapState) {
         if (newState == state) return
