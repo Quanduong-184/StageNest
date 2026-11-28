@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingEnd="@dimen/space_l"
+    tools:ignore="RtlSymmetry">
+
+    <com.cntn.concertseatmap.ui.legend.LegendSwatchView
+        android:id="@+id/swatch"
+        android:layout_width="@dimen/legend_swatch"
+        android:layout_height="@dimen/legend_swatch" />
+
+    <TextView
+        android:id="@+id/label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:singleLine="true"
+        android:textAppearance="?attr/textAppearanceLabelMedium"
+        android:textColor="@color/cs_text_muted"
+        tools:text="SVIP · 4tr" />
+</LinearLayout>
