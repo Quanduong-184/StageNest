@@ -283,9 +283,3 @@ Khi phóng to, quy tắc này trở thành "mép nội dung không vào trong qu
 - [ ] Đã đọc luồng `MainActivity → ConcertViewModel → SeatBookingEngine → render` và cơ chế 2 cấp.
 - [ ] Đã tự chạy `./gradlew testDebugUnitTest` và thử pinch-zoom trên thiết bị thật.
 - Ghi chú điều chỉnh của sinh viên: …
-
-## 12. Lịch sử đưa mã nguồn lên GitHub
-
-Nhánh `main` được nhập từ snapshot project hiện có thành 30 commit theo từng phần: cấu hình build, dữ liệu, trạng thái đặt vé, Canvas, giao diện, kiểm thử và tài liệu/demo. Đây là các commit nhập mã nguồn, không phải nhật ký tái hiện từng bước phát triển ban đầu; các snapshot trung gian có thể chưa build độc lập. Thời gian của các commit nhập là thời gian thực khi thực hiện.
-
-12 commit gốc, kết thúc ở `00d35c9`, đã được hợp nhất vào lịch sử `main` và giữ nguyên mã commit, tác giả, thời gian ban đầu. Sau khi hợp nhất, `main` có 43 commit: 12 commit gốc, 30 commit nhập mã nguồn và 1 merge commit. Nhánh [`archive/original-history`](https://github.com/Quanduong-184/StageNest/tree/archive/original-history) vẫn được giữ để tra cứu. Nội dung ứng dụng giữ nguyên; các file cấu hình máy cá nhân, cache và sản phẩm build được loại khỏi Git theo `.gitignore`.
