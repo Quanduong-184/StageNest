@@ -233,6 +233,8 @@ Kiểm tra ngày **28/11/2026** trên **Samsung Galaxy A30 (SM-A305F), Android 1
 
 ## 10. Video minh họa
 
+[Xem hoặc tải video minh họa](https://github.com/Quanduong-184/StageNest/raw/refs/heads/main/demo/video_demo.mp4)
+
 Video dài **2 phút 24 giây**, thể hiện pan/pinch-zoom, Reset View, chú thích, lọc/tìm kiếm, chọn/bỏ chọn ghế SVIP B và vị trí đứng FANZONE A, Bottom Sheet, định vị và giữ trạng thái khi xoay màn hình. [Bảng mốc thời gian](demo/README.md) liệt kê từng phân đoạn.
 
 ---
