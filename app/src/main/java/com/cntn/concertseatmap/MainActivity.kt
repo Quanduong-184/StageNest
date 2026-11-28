@@ -170,9 +170,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun clearFilters() {
-        viewModel.clearFilters()
         searchOpen = false
         hideKeyboard(binding.searchInput)
+        viewModel.clearFilters()
     }
 
     // ---- Legend: compact strip (always visible) + full dialog --------------------------------

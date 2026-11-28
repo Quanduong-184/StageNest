@@ -15,4 +15,6 @@
     <dimen name="legend_swatch">18dp</dimen>
     <dimen name="touch_target">48dp</dimen>
     <dimen name="map_top_inset">72dp</dimen>
+    <dimen name="map_control_divider_width">44dp</dimen>
+    <dimen name="map_control_divider_height">1dp</dimen>
 </resources>

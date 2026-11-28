@@ -385,7 +385,7 @@
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical">
+                        android:orientation="@integer/map_controls_orientation">
 
                         <ImageButton
                             android:id="@+id/zoomInButton"
@@ -394,8 +394,8 @@
                             android:src="@drawable/ic_zoom_in" />
 
                         <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
+                            android:layout_width="@dimen/map_control_divider_width"
+                            android:layout_height="@dimen/map_control_divider_height"
                             android:background="@color/cs_outline" />
 
                         <ImageButton
@@ -405,8 +405,8 @@
                             android:src="@drawable/ic_zoom_out" />
 
                         <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
+                            android:layout_width="@dimen/map_control_divider_width"
+                            android:layout_height="@dimen/map_control_divider_height"
                             android:background="@color/cs_outline" />
 
                         <ImageButton
